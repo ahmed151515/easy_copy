@@ -1,5 +1,5 @@
-import { type SupabaseContext } from "jsr:@supabase/server@^1";
-
+import { type SupabaseContext } from "jsr:@supabase/server";
+import { logError } from "./logger.ts";
 
 export async function deleteSession(
     session_id: string,
@@ -12,6 +12,7 @@ export async function deleteSession(
             session_id: session_id,
             error_message: error.message,
         });
+        await logError(ctx, "deleteSession", "deleteSession", "Failed to delete session", error);
         return error;
     }
 

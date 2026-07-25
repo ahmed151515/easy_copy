@@ -2,6 +2,8 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { type SupabaseContext, withSupabase } from "jsr:@supabase/server";
 import { checkSessionAuth } from "../_shared/auth.ts";
 import { corsHeadersCustom } from "../_shared/cors.ts";
+import { logError } from "../_shared/logger.ts";
+import { jsonError, jsonSuccess } from "../_shared/response.ts";
 
 const LIMIT_FILES = 3;
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
@@ -13,51 +15,94 @@ export default {
       const auth = await checkSessionAuth(req, ctx);
 
       if (!auth.authorized) {
-        return Response.json(
-          { error: auth.error },
-          { status: auth.status },
-        );
+        return jsonError(auth.error ?? "Unauthorized.", auth.status ?? 401);
       }
 
       const session = auth.session;
 
       switch (req.method) {
+        case "GET":
+          return await handleGet(req, ctx, session);
         case "POST":
-          return handleCreate(req, ctx, session);
-
+          return await handleCreate(req, ctx, session);
         case "DELETE":
-          return handleDelete(req, ctx, session);
-
+          return await handleDelete(req, ctx, session);
         default:
-          return Response.json({ error: "Method Not Allowed" }, {
-            status: 405,
-          });
+          return jsonError("Method Not Allowed", 405);
       }
     },
   ),
 };
+
+async function handleGet(req: Request, ctx: SupabaseContext, session: any) {
+  const url = new URL(req.url);
+  const id = url.searchParams.get("id");
+
+  if (!id) {
+    return jsonError("File ID is required.", 400);
+  }
+
+  const { data, error } = await ctx.supabaseAdmin
+    .from("files")
+    .select("path")
+    .eq("id", id)
+    .eq("session_id", session.id)
+    .maybeSingle();
+
+  if (error) {
+    await logError(
+      ctx,
+      "files",
+      "handleGet",
+      "DB fetch file record failed",
+      error,
+    );
+    return jsonError("Failed to fetch file.", 500);
+  }
+
+  if (!data) {
+    return jsonError("File not found.", 404);
+  }
+
+  const { data: signedData, error: signedError } = await ctx.supabaseAdmin
+    .storage
+    .from("files")
+    .createSignedUrl(data.path, 60);
+
+  if (signedError || !signedData?.signedUrl) {
+    await logError(
+      ctx,
+      "files",
+      "handleGet",
+      "Storage signed URL failed",
+      signedError ?? new Error("signedUrl missing"),
+    );
+    return jsonError("Failed to generate file URL.", 500);
+  }
+
+  return jsonSuccess({ fileUrl: signedData.signedUrl }, 200);
+}
 
 async function handleCreate(
   req: Request,
   ctx: SupabaseContext,
   session: any,
 ): Promise<Response> {
-  const form = await req.formData();
+  let form: FormData;
+  try {
+    form = await req.formData();
+  } catch {
+    return jsonError("Invalid form data payload.", 400);
+  }
 
   const file = form.get("file");
 
   if (!(file instanceof File)) {
-    return Response.json(
-      { error: "File is required." },
-      { status: 400 },
-    );
+    return jsonError("File is required.", 400);
   }
 
   if (file.size > MAX_FILE_SIZE) {
-    return Response.json(
-      { error: "File must be less than 5 MB." },
-      { status: 400 },
-    );
+    return jsonError("File must be less than 5 MB.", 400);
   }
 
   const { count, error: countError } = await ctx.supabaseAdmin
@@ -69,17 +114,18 @@ async function handleCreate(
     .eq("session_id", session.id);
 
   if (countError) {
-    return Response.json(
-      { error: countError.message },
-      { status: 500 },
+    await logError(
+      ctx,
+      "files",
+      "handleCreate",
+      "DB count files failed",
+      countError,
     );
+    return jsonError("Failed to check file limit.", 500);
   }
 
   if ((count ?? 0) >= LIMIT_FILES) {
-    return Response.json(
-      { error: `You reached the limit of ${LIMIT_FILES} files.` },
-      { status: 400 },
-    );
+    return jsonError(`You reached the limit of ${LIMIT_FILES} files.`, 400);
   }
 
   const id = crypto.randomUUID();
@@ -95,10 +141,14 @@ async function handleCreate(
     .upload(path, file);
 
   if (storageError) {
-    return Response.json(
-      { error: storageError.message },
-      { status: 500 },
+    await logError(
+      ctx,
+      "files",
+      "handleCreate",
+      "Storage upload failed",
+      storageError,
     );
+    return jsonError("Failed to upload file to storage.", 500);
   }
 
   const { error: dbError } = await ctx.supabaseAdmin
@@ -112,31 +162,34 @@ async function handleCreate(
     });
 
   if (dbError) {
+    await logError(
+      ctx,
+      "files",
+      "handleCreate",
+      "DB insert file metadata failed",
+      dbError,
+    );
     await ctx.supabaseAdmin.storage
       .from("files")
       .remove([path]);
 
-    return Response.json(
-      { error: dbError.message },
-      { status: 500 },
-    );
+    return jsonError("Failed to save file metadata.", 500);
   }
 
-  return Response.json(
+  return jsonSuccess(
     {
       id,
       name: file.name,
       size: file.size,
     },
-    {
-      status: 201,
-    },
+    201,
   );
 }
 
 interface DeleteReqPayload {
   file_id: string;
 }
+
 async function handleDelete(
   req: Request,
   ctx: SupabaseContext,
@@ -146,23 +199,34 @@ async function handleDelete(
   try {
     body = await req.json();
   } catch {
-    return Response.json(
-      { error: "Invalid JSON body" },
-      { status: 400 },
-    );
+    return jsonError("Invalid JSON body.", 400);
   }
-  const { file_id } = body;
 
-  const { data: filePath, error } = await ctx.supabaseAdmin.from("files")
-    .select("path").eq("id", file_id).eq("session_id", session.id)
+  const { file_id } = body;
+  if (!file_id) {
+    return jsonError("file_id is required.", 400);
+  }
+
+  const { data: filePath, error } = await ctx.supabaseAdmin
+    .from("files")
+    .select("path")
+    .eq("id", file_id)
+    .eq("session_id", session.id)
     .maybeSingle();
 
   if (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+    await logError(
+      ctx,
+      "files",
+      "handleDelete",
+      "DB query file path failed",
+      error,
+    );
+    return jsonError("Failed to query file.", 500);
   }
 
   if (!filePath) {
-    return Response.json("not found", { status: 404 });
+    return jsonError("File not found.", 404);
   }
 
   const { error: removeError } = await ctx.supabaseAdmin.storage
@@ -170,15 +234,31 @@ async function handleDelete(
     .remove([filePath.path]);
 
   if (removeError) {
-    return Response.json({ error: removeError.message }, { status: 500 });
+    await logError(
+      ctx,
+      "files",
+      "handleDelete",
+      "Storage remove file failed",
+      removeError,
+    );
+    return jsonError("Failed to delete file from storage.", 500);
   }
 
-  const { error: dbError } = await ctx.supabaseAdmin.from("files").delete()
+  const { error: dbError } = await ctx.supabaseAdmin
+    .from("files")
+    .delete()
     .eq("id", file_id)
     .eq("session_id", session.id);
 
   if (dbError) {
-    return Response.json({ error: dbError.message }, { status: 500 });
+    await logError(
+      ctx,
+      "files",
+      "handleDelete",
+      "DB delete file metadata failed",
+      dbError,
+    );
+    return jsonError("Failed to delete file metadata.", 500);
   }
 
   return new Response(null, { status: 204 });

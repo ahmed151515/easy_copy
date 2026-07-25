@@ -1,12 +1,11 @@
-import { corsHeaders } from "jsr:@supabase/supabase-js@2/cors";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
- const corsHeadersCustom = {...corsHeaders}
+const corsHeadersCustom = { ...corsHeaders, "Cache-Control": "no-store" };
 
 corsHeadersCustom["Access-Control-Allow-Headers"] = [
     corsHeadersCustom["Access-Control-Allow-Headers"],
-    "x-session-id",
+    "x-session-name",
     "x-session-password",
 ].join(", ");
-
 
 export { corsHeadersCustom };

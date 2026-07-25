@@ -1,5 +1,6 @@
 import { compare } from "npm:bcrypt-ts";
-import { type SupabaseContext } from "jsr:@supabase/server@^1";
+import { type SupabaseContext } from "jsr:@supabase/server";
+import { logError } from "./logger.ts";
 
 export async function checkSessionAuth(
   req: Request,
@@ -7,19 +8,30 @@ export async function checkSessionAuth(
 ): Promise<
   { session?: any; authorized: boolean; error?: string; status?: number }
 > {
-  const session_id = req.headers.get("x-session-id");
+  const session_name = req.headers.get("x-session-name");
   const password = req.headers.get("x-session-password");
 
-  if (!session_id || !password) {
+  if (!session_name || !password) {
+    await logError(ctx, "auth", "checkSessionAuth", "Missing credentials", {
+      message: "Header x-session-name or x-session-password is missing",
+    });
     return { authorized: false, error: "Missing credentials.", status: 400 };
   }
+
   const { data: session, error } = await ctx.supabaseAdmin
     .from("sessions")
     .select("*")
-    .eq("id", session_id)
+    .eq("name", session_name)
     .single();
 
-  if (error || !session) {
+  if (error) {
+    await logError(
+      ctx,
+      "auth",
+      "checkSessionAuth",
+      "DB session query failed",
+      error,
+    );
     return {
       authorized: false,
       error: "Invalid session or password.",
@@ -27,7 +39,22 @@ export async function checkSessionAuth(
     };
   }
 
-  if (new Date(session.end_at) < new Date()) {
+  if (!session) {
+    await logError(ctx, "auth", "checkSessionAuth", "Session not found", {
+      message: `Session name '${session_name}' not found`,
+    });
+    return {
+      authorized: false,
+      error: "Invalid session or password.",
+      status: 401,
+    };
+  }
+
+  const expiresAt = new Date(session.end_at).getTime();
+  if (expiresAt < Date.now()) {
+    await logError(ctx, "auth", "checkSessionAuth", "Session expired", {
+      message: `Session '${session_name}' expired at ${session.end_at}`,
+    });
     return {
       authorized: false,
       error: "Session has expired.",
@@ -37,6 +64,9 @@ export async function checkSessionAuth(
 
   const valid = await compare(password, session.password);
   if (!valid) {
+    await logError(ctx, "auth", "checkSessionAuth", "Invalid password", {
+      message: `Invalid password for session '${session_name}'`,
+    });
     return {
       authorized: false,
       error: "Invalid session or password.",

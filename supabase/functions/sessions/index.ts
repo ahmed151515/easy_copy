@@ -1,9 +1,12 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { type SupabaseContext, withSupabase } from "jsr:@supabase/server@^1";
+import { type SupabaseContext, withSupabase } from "jsr:@supabase/server";
 import { hash } from "npm:bcrypt-ts";
 import { checkSessionAuth } from "../_shared/auth.ts";
 import { corsHeadersCustom } from "../_shared/cors.ts";
 import { deleteSession } from "../_shared/deleteSession.ts";
+import { logError } from "../_shared/logger.ts";
+import { jsonError, jsonSuccess } from "../_shared/response.ts";
+
 export default {
   fetch: withSupabase(
     { auth: "publishable", cors: corsHeadersCustom },
@@ -14,10 +17,7 @@ export default {
       const auth = await checkSessionAuth(req, ctx);
 
       if (!auth.authorized) {
-        return Response.json(
-          { error: auth.error },
-          { status: auth.status },
-        );
+        return jsonError(auth.error ?? "Unauthorized.", auth.status ?? 401);
       }
 
       const session = auth.session;
@@ -28,9 +28,7 @@ export default {
         case "DELETE":
           return await handleDelete(req, ctx, session);
         default:
-          return Response.json({ error: "Method Not Allowed" }, {
-            status: 405,
-          });
+          return jsonError("Method Not Allowed", 405);
       }
     },
   ),
@@ -79,44 +77,26 @@ async function handleCreate(
   try {
     body = await req.json();
   } catch {
-    return Response.json({ error: "Invalid JSON body" }, { status: 400 });
+    return jsonError("Invalid JSON body.", 400);
   }
+
   const { name, password, end_at } = body;
   if (!isValidName(name)) {
-    return Response.json(
-      {
-        error: "Name must be between 1 and 50 characters.",
-      },
-      {
-        status: 400,
-      },
-    );
+    return jsonError("Name must be between 1 and 50 characters.", 400);
   }
 
   const trim_name = name.trim();
 
   if (!isValidPassword(password)) {
-    return Response.json(
-      {
-        error: "Password must be at least 5 characters.",
-      },
-      {
-        status: 400,
-      },
-    );
+    return jsonError("Password must be at least 5 characters.", 400);
   }
+
   const endDate = getEndDate(end_at);
   if (!endDate) {
-    return Response.json(
-      {
-        error: "Invalid end_at.",
-      },
-      {
-        status: 400,
-      },
-    );
+    return jsonError("Invalid end_at duration. Use 15m, 30m, or 60m.", 400);
   }
-  const hashPassword = await hash(password);
+
+  const hashPassword = await hash(password, 10);
   const { data, error } = await ctx.supabaseAdmin
     .from("sessions")
     .insert({
@@ -126,67 +106,61 @@ async function handleCreate(
     })
     .select("id, name, created_at, end_at")
     .single();
+
   if (error) {
-    return Response.json(
-      {
-        error: error.message,
-      },
-      {
-        status: error.code === "23505" ? 409 : 500,
-      },
-    );
+    await logError(ctx, "sessions", "handleCreate", "DB insert failed", error);
+    if (error.code === "23505") {
+      return jsonError("Session name already exists.", 409);
+    }
+    return jsonError("Failed to create session.", 500);
   }
-  return Response.json(data, {
-    status: 201,
-  });
+
+  return jsonSuccess(data, 201);
 }
 
 async function handleGet(
-  req: Request,
+  _req: Request,
   ctx: SupabaseContext,
   session: any,
 ): Promise<Response> {
-  const { data: notes, error: notesError } = await ctx.supabaseAdmin.from(
-    "notes",
-  ).select(
-    "*",
-  ).eq("session_id", session.id);
+  const { data: notes, error: notesError } = await ctx.supabaseAdmin
+    .from("notes")
+    .select("id, title, created_at")
+    .eq("session_id", session.id);
 
   if (notesError) {
-    return Response.json(
-      { error: notesError.message },
-      { status: 500 },
-    );
+    await logError(ctx, "sessions", "handleGet", "DB notes query failed", notesError);
+    return jsonError("Failed to fetch session notes.", 500);
   }
 
-  const { data: files, error: filesError } = await ctx.supabaseAdmin.from(
-    "files",
-  ).select(
-    "*",
-  ).eq("session_id", session.id);
+  const { data: files, error: filesError } = await ctx.supabaseAdmin
+    .from("files")
+    .select("id, name, size, created_at")
+    .eq("session_id", session.id);
 
   if (filesError) {
-    return Response.json(
-      { error: filesError.message },
-      { status: 500 },
-    );
+    await logError(ctx, "sessions", "handleGet", "DB files query failed", filesError);
+    return jsonError("Failed to fetch session files.", 500);
   }
 
-  return Response.json({ session: session, notes: notes, files: files }, {
-    status: 200,
-  });
+  // Omit hashed password from returned session payload
+  const { password: _password, ...safeSession } = session;
+
+  return jsonSuccess({ session: safeSession, notes, files }, 200);
 }
 
 async function handleDelete(
-  req: Request,
+  _req: Request,
   ctx: SupabaseContext,
   session: any,
 ): Promise<Response> {
   const error = await deleteSession(session.id, ctx);
 
   if (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+    await logError(ctx, "sessions", "handleDelete", "Delete session failed", error);
+    return jsonError("Failed to delete session.", 500);
   }
 
   return new Response(null, { status: 204 });
 }
+

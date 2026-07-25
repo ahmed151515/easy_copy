@@ -1,0 +1,1256 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SessionBadge from '../../components/SessionBadge.astro';
+---
+
+<Layout 
+	title="Active Session Workspace — Easy Copy"
+	description="Transfer files and text notes in real-time within your active temporary session."
+>
+	<div class="container session-data-container">
+		<!-- Active Session Header Bar -->
+		<header class="session-header-bar">
+			<div class="session-info">
+				<SessionBadge variant="emerald" pulse={true}>LIVE SESSION</SessionBadge>
+				<h1 id="header-session-name" class="session-name-title">Loading session...</h1>
+			</div>
+
+			<div class="session-timer-box">
+				<span class="timer-label">SESSION EXPIRES IN</span>
+				<div id="countdown-timer" class="timer-digits">00:00</div>
+			</div>
+
+			<!-- Header Actions removed to declutter workspace -->
+		</header>
+
+		<!-- Main Workspace Grid -->
+		<div class="workspace-grid">
+			<!-- LEFT COLUMN: NOTES MANAGEMENT -->
+			<section class="workspace-pane" aria-labelledby="notes-pane-title">
+				<div class="pane-header">
+					<div class="pane-title-group">
+						<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+						<h2 id="notes-pane-title">Text Notes</h2>
+						<span id="notes-counter" class="capacity-pill">0 / 5</span>
+					</div>
+					<button type="button" id="open-add-note-modal-btn" class="btn btn-primary btn-sm" title="Create a new note (Ctrl+N / Cmd+N)">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+						<span>+ Add Note</span>
+					</button>
+				</div>
+
+				<!-- Notes List -->
+				<div id="notes-list" class="items-list">
+					<div class="empty-state">
+						<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5" aria-hidden="true" style="margin-bottom: 0.5rem;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+						<p>No notes created yet.</p>
+						<small>Click "+ Add Note" above to write and share notes across devices.</small>
+					</div>
+				</div>
+			</section>
+
+			<!-- RIGHT COLUMN: FILE TRANSFERS -->
+			<section class="workspace-pane" aria-labelledby="files-pane-title">
+				<div class="pane-header">
+					<div class="pane-title-group">
+						<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+						<h2 id="files-pane-title">Shared Files</h2>
+						<span id="files-counter" class="capacity-pill pill-emerald">0 / 3 (Max 5MB each)</span>
+					</div>
+					<button type="button" id="upload-file-btn" class="btn btn-primary btn-sm" title="Upload a new file">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+						<span>+ Upload File</span>
+					</button>
+				</div>
+
+				<input type="file" id="file-input" class="sr-only" />
+
+				<!-- Files List -->
+				<div id="files-list" class="items-list">
+					<div class="empty-state">
+						<p>No files uploaded yet.</p>
+						<small>Upload images or documents to access them from your other device.</small>
+					</div>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<!-- Unified Note Composer & Editor Modal Dialog -->
+	<dialog id="note-modal" class="note-dialog">
+		<div class="dialog-card">
+			<div class="dialog-header">
+				<h3 id="modal-note-title-heading" class="dialog-title">Write Note</h3>
+				<button type="button" id="close-modal-btn" class="dialog-close-btn" aria-label="Close note dialog">&times;</button>
+			</div>
+
+			<form id="note-modal-form" class="modal-form">
+				<div class="form-group-sm">
+					<label for="modal-note-title-input" class="form-label-sm">Title</label>
+					<input 
+						type="text" 
+						id="modal-note-title-input" 
+						class="form-input form-input-sm" 
+						placeholder="Note Title (e.g. WiFi Code, Links)" 
+						maxlength="100" 
+						required 
+					/>
+				</div>
+
+				<div class="form-group-sm">
+					<label for="modal-note-text-input" class="form-label-sm">Content</label>
+					<textarea 
+						id="modal-note-text-input" 
+						class="form-input form-textarea-modal" 
+						placeholder="Type or paste your note content here..." 
+						rows="6" 
+						required
+					></textarea>
+				</div>
+
+				<div class="dialog-footer">
+					<!-- Create Action Button -->
+					<button type="submit" id="modal-submit-create-btn" class="btn btn-primary btn-sm">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+						<span id="modal-submit-create-text">Create Note</span>
+					</button>
+
+					<!-- Save Changes Button (Edit Mode) -->
+					<button type="button" id="modal-submit-save-btn" class="btn btn-primary btn-sm" style="display: none;">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+						<span id="modal-submit-save-text">Save Changes</span>
+					</button>
+
+					<!-- Copy Button (Edit/View Mode) -->
+					<button type="button" id="modal-copy-btn" class="btn btn-secondary btn-sm" style="display: none;">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+						<span id="modal-copy-text">Copy Content</span>
+					</button>
+
+					<!-- Delete Button (Edit/View Mode) -->
+					<button type="button" id="modal-delete-btn" class="btn btn-danger btn-sm" style="display: none;">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+						<span>Delete Note</span>
+					</button>
+				</div>
+			</form>
+		</div>
+	</dialog>
+
+	<!-- Custom Confirm Dialog -->
+	<dialog id="confirm-dialog" class="note-dialog">
+		<div class="dialog-card" style="max-width: 400px; margin: auto;">
+			<div class="dialog-header" style="justify-content: flex-start; gap: 0.5rem; color: var(--text-primary);">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-amber)" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+				<h3 id="confirm-dialog-title-text" class="dialog-title" style="text-align: left; font-size: 1.1rem; flex: 0; color: var(--text-primary);">Confirm Action</h3>
+			</div>
+			<div class="modal-body" id="confirm-dialog-msg" style="margin: 0.5rem 0 1.5rem; font-size: 1rem; color: var(--text-primary);">
+				Are you sure you want to proceed?
+			</div>
+			<div class="dialog-footer" style="display: flex; justify-content: center; gap: 0.75rem;">
+				<button type="button" id="confirm-ok-btn" class="btn btn-primary btn-sm">OK</button>
+				<button type="button" id="confirm-cancel-btn" class="btn btn-secondary btn-sm">Cancel</button>
+			</div>
+		</div>
+	</dialog>
+</Layout>
+
+<script>
+	import { sessionService, noteService, fileService } from '../../services';
+	import { showError, parseEdgeError } from '../../services/errorDialog';
+
+	// Auth Guard via sessionService
+	const { session_name: sessionName, session_pass: sessionPass } = sessionService.getCredentials();
+
+	if (!sessionName || !sessionPass) {
+		window.location.href = '/sessions';
+	}
+
+	// Custom Confirm Logic
+	const confirmDialog = document.getElementById('confirm-dialog') as HTMLDialogElement | null;
+	const confirmTitle = document.getElementById('confirm-dialog-title-text');
+	const confirmMsg = document.getElementById('confirm-dialog-msg');
+	const confirmOkBtn = document.getElementById('confirm-ok-btn');
+	const confirmCancelBtn = document.getElementById('confirm-cancel-btn');
+
+	function customConfirm(message: string, title: string = 'Confirm Action'): Promise<boolean> {
+		return new Promise((resolve) => {
+			if (!confirmDialog || !confirmMsg || !confirmOkBtn || !confirmCancelBtn) {
+				resolve(window.confirm(message));
+				return;
+			}
+			confirmMsg.textContent = message;
+			if (confirmTitle) confirmTitle.textContent = title;
+			confirmDialog.showModal();
+
+			const onOk = () => { cleanup(); resolve(true); };
+			const onCancel = () => { cleanup(); resolve(false); };
+
+			const cleanup = () => {
+				confirmOkBtn.removeEventListener('click', onOk);
+				confirmCancelBtn.removeEventListener('click', onCancel);
+				confirmDialog.close();
+			};
+
+			confirmOkBtn.addEventListener('click', onOk);
+			confirmCancelBtn.addEventListener('click', onCancel);
+		});
+	}
+
+	// Header Elements
+	const headerTitle = document.getElementById('header-session-name');
+	const timerEl = document.getElementById('countdown-timer');
+
+	// Notes Elements
+	const notesCounter = document.getElementById('notes-counter');
+	const openAddNoteModalBtn = document.getElementById('open-add-note-modal-btn') as HTMLButtonElement | null;
+	const notesList = document.getElementById('notes-list');
+
+	// Files Elements
+	const filesCounter = document.getElementById('files-counter');
+	const uploadBtn = document.getElementById('upload-file-btn') as HTMLButtonElement | null;
+	const fileInput = document.getElementById('file-input') as HTMLInputElement | null;
+	const filesList = document.getElementById('files-list');
+
+	// Note Modal Elements
+	const noteModal = document.getElementById('note-modal') as HTMLDialogElement | null;
+	const modalHeading = document.getElementById('modal-note-title-heading');
+	const noteModalForm = document.getElementById('note-modal-form') as HTMLFormElement | null;
+	const modalTitleInput = document.getElementById('modal-note-title-input') as HTMLInputElement | null;
+	const modalTextInput = document.getElementById('modal-note-text-input') as HTMLTextAreaElement | null;
+	const closeModalBtn = document.getElementById('close-modal-btn');
+	const createBtn = document.getElementById('modal-submit-create-btn') as HTMLButtonElement | null;
+	const createBtnText = document.getElementById('modal-submit-create-text');
+	const saveBtn = document.getElementById('modal-submit-save-btn') as HTMLButtonElement | null;
+	const saveBtnText = document.getElementById('modal-submit-save-text');
+	const modalCopyBtn = document.getElementById('modal-copy-btn');
+	const modalCopyText = document.getElementById('modal-copy-text');
+	const modalDeleteBtn = document.getElementById('modal-delete-btn') as HTMLButtonElement | null;
+
+	// State
+	let currentSession: any = null;
+	let currentNotes: any[] = [];
+	let currentFiles: any[] = [];
+	let timerInterval: any = null;
+	let activeModalNoteId: string | null = null;
+	let modalMode: 'create' | 'edit' = 'create';
+
+	// Load Session Workspace
+	async function loadWorkspaceData() {
+		try {
+			if (headerTitle) headerTitle.textContent = sessionName;
+
+			const { data, error } = await sessionService.get();
+
+			if (error || !data || !data.session) {
+				sessionService.removeCredentials();
+				const msg = await parseEdgeError(error);
+				showError(msg);
+				setTimeout(() => { window.location.href = '/sessions'; }, 2000);
+				return;
+			}
+
+			currentSession = data.session;
+			currentNotes = data.notes || [];
+			currentFiles = data.files || [];
+
+			if (headerTitle) headerTitle.textContent = currentSession.name || sessionName;
+
+			startCountdownTimer(currentSession.end_at);
+			renderNotes();
+			renderFiles();
+		} catch (err) {
+			console.error('Workspace load error:', err);
+			sessionService.removeCredentials();
+			const msg = await parseEdgeError(err);
+			showError(msg);
+			setTimeout(() => { window.location.href = '/sessions'; }, 2000);
+		}
+	}
+
+	// Countdown Timer
+	function startCountdownTimer(endAtIso: string) {
+		if (timerInterval) clearInterval(timerInterval);
+
+		function updateTimer() {
+			const end = new Date(endAtIso).getTime();
+			const now = new Date().getTime();
+			const diff = end - now;
+
+			if (diff <= 0) {
+				if (timerEl) timerEl.textContent = '00:00';
+				clearInterval(timerInterval);
+				showError('Session has expired. All data has been purged.');
+				sessionService.removeCredentials();
+				setTimeout(() => { window.location.href = '/sessions'; }, 2500);
+				return;
+			}
+
+			const minutes = Math.floor(diff / (1000 * 60));
+			const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+			const formatted = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+			if (timerEl) timerEl.textContent = formatted;
+		}
+
+		updateTimer();
+		timerInterval = setInterval(updateTimer, 1000);
+	}
+
+	// Removed header action listeners
+
+	// Render Notes List
+	function renderNotes() {
+		if (!notesList || !notesCounter) return;
+
+		notesCounter.textContent = `${currentNotes.length} / 5`;
+		if (openAddNoteModalBtn) openAddNoteModalBtn.disabled = currentNotes.length >= 5;
+
+		if (currentNotes.length === 0) {
+			notesList.innerHTML = `
+				<div class="empty-state">
+					<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5" aria-hidden="true" style="margin-bottom: 0.5rem;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+					<p>No notes created yet.</p>
+					<small>Click "+ Add Note" above to write and share notes across devices.</small>
+				</div>
+			`;
+			return;
+		}
+
+		notesList.innerHTML = `
+			<div class="table-container">
+				<table class="data-table">
+					<thead>
+						<tr>
+							<th style="width: 50%;">Title</th>
+							<th style="width: 30%;">Created At</th>
+							<th class="action-col" style="width: 20%;"></th>
+						</tr>
+					</thead>
+					<tbody>
+						${currentNotes.map((note) => `
+							<tr data-id="${note.id}">
+								<td class="title-cell">
+									<span class="item-title-text" dir="auto">${escapeHtml(note.title)}</span>
+								</td>
+								<td class="item-time" dir="ltr">${formatDate(note.created_at)}</td>
+								<td class="action-col">
+									<button type="button" class="btn btn-secondary btn-xs view-note-btn" data-id="${note.id}">View</button>
+								</td>
+							</tr>
+						`).join('')}
+					</tbody>
+				</table>
+			</div>
+		`;
+
+		// Add click listeners to open modal in Edit Mode
+		notesList.querySelectorAll('.view-note-btn').forEach((btn) => {
+			btn.addEventListener('click', () => {
+				const noteId = btn.getAttribute('data-id');
+				if (noteId) openEditNoteModal(noteId);
+			});
+		});
+	}
+
+	// Open Modal in Create Mode
+	if (openAddNoteModalBtn) {
+		openAddNoteModalBtn.addEventListener('click', () => {
+			if (currentNotes.length >= 5) {
+				showError('You have reached the maximum limit of 5 notes for this session.');
+				return;
+			}
+			modalMode = 'create';
+			activeModalNoteId = null;
+
+			if (modalHeading) modalHeading.textContent = 'Create New Note';
+			if (modalTitleInput) modalTitleInput.value = '';
+			if (modalTextInput) modalTextInput.value = '';
+
+			if (createBtn) createBtn.style.display = 'inline-flex';
+			if (saveBtn) saveBtn.style.display = 'none';
+			if (modalCopyBtn) modalCopyBtn.style.display = 'none';
+			if (modalDeleteBtn) modalDeleteBtn.style.display = 'none';
+
+			if (noteModal) noteModal.showModal();
+			if (modalTitleInput) modalTitleInput.focus();
+		});
+	}
+
+	// Global Keyboard Shortcut: Ctrl+N / Cmd+N to trigger Add Note Modal
+	document.addEventListener('keydown', (e: KeyboardEvent) => {
+		if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') {
+			const activeEl = document.activeElement;
+			const isEditing = activeEl && (
+				activeEl.tagName === 'INPUT' ||
+				activeEl.tagName === 'TEXTAREA' ||
+				activeEl.getAttribute('contenteditable') === 'true'
+			);
+
+			if (!isEditing) {
+				e.preventDefault();
+				if (openAddNoteModalBtn && !openAddNoteModalBtn.disabled) {
+					openAddNoteModalBtn.click();
+				}
+			}
+		}
+	});
+
+	// Open Modal in Edit Mode
+	async function openEditNoteModal(noteId: string) {
+		modalMode = 'edit';
+		activeModalNoteId = noteId;
+
+		const localNote = currentNotes.find((n) => n.id === noteId);
+
+		if (createBtn) createBtn.style.display = 'none';
+		if (saveBtn) saveBtn.style.display = 'inline-flex';
+		if (modalCopyBtn) modalCopyBtn.style.display = 'inline-flex';
+		if (modalDeleteBtn) modalDeleteBtn.style.display = 'inline-flex';
+
+		if (localNote && localNote.text) {
+			if (modalHeading) modalHeading.textContent = 'View / Edit Note';
+			if (modalTitleInput) modalTitleInput.value = localNote.title || '';
+			if (modalTextInput) modalTextInput.value = localNote.text || '';
+			if (noteModal) noteModal.showModal();
+			return;
+		}
+
+		if (modalHeading) modalHeading.textContent = 'Loading Note...';
+		if (modalTitleInput) modalTitleInput.value = localNote ? localNote.title : '';
+		if (modalTextInput) modalTextInput.value = 'Fetching content...';
+
+		if (noteModal) noteModal.showModal();
+
+		try {
+			const { data, error } = await noteService.get(noteId);
+			if (error || !data || !data.data) {
+				showError('Failed to fetch note content.');
+				if (noteModal) noteModal.close();
+				return;
+			}
+
+			const note = data.data;
+			if (localNote) localNote.text = note.text;
+			if (modalHeading) modalHeading.textContent = 'View / Edit Note';
+			if (modalTitleInput) modalTitleInput.value = note.title || '';
+			if (modalTextInput) modalTextInput.value = note.text || '';
+		} catch (err) {
+			console.error('Fetch note error:', err);
+			showError('Failed to fetch note.');
+			if (noteModal) noteModal.close();
+		}
+	}
+
+	// Modal Form Submit (Create / Save)
+	if (noteModalForm) {
+		noteModalForm.addEventListener('submit', async (e) => {
+			e.preventDefault();
+
+			const title = modalTitleInput ? modalTitleInput.value.trim() : '';
+			const text = modalTextInput ? modalTextInput.value.trim() : '';
+
+			if (!title || title.length > 100) {
+				showError('Note title must be between 1 and 100 characters.');
+				return;
+			}
+			if (!text) {
+				showError('Note content cannot be empty.');
+				return;
+			}
+
+			if (modalMode === 'create') {
+				if (currentNotes.length >= 5) {
+					showError('You have reached the maximum limit of 5 notes for this session.');
+					return;
+				}
+
+				if (createBtn) createBtn.disabled = true;
+				if (createBtnText) createBtnText.textContent = 'Creating...';
+
+				try {
+					const { data, error } = await noteService.post(title, text);
+					if (error) {
+						let errorMsg = 'Failed to create note.';
+						if (typeof error === 'object' && error !== null && 'message' in error) {
+							errorMsg = (error as any).message;
+						} else if (typeof error === 'string') {
+							errorMsg = error;
+						}
+						showError(errorMsg);
+					} else {
+						const resData = (data as any)?.data || data || {};
+						const noteId = resData.id || resData.data?.id;
+
+						if (!noteId) {
+							await loadWorkspaceData();
+						} else {
+							const newNote = {
+								id: noteId,
+								title: resData.title || title,
+								text: resData.text || text,
+								created_at: resData.created_at || new Date().toISOString(),
+							};
+							currentNotes.push(newNote);
+							renderNotes();
+						}
+						if (noteModal) noteModal.close();
+					}
+				} catch (err: any) {
+					showError(err.message || 'An error occurred while creating the note.');
+				} finally {
+					if (createBtn) createBtn.disabled = false;
+					if (createBtnText) createBtnText.textContent = 'Create Note';
+				}
+			}
+		});
+	}
+
+	// Save Button Click (Edit Mode)
+	if (saveBtn && saveBtnText) {
+		saveBtn.addEventListener('click', async () => {
+			if (!activeModalNoteId) return;
+
+			const title = modalTitleInput ? modalTitleInput.value.trim() : '';
+			const text = modalTextInput ? modalTextInput.value.trim() : '';
+
+			if (!title || title.length > 100) {
+				showError('Note title must be between 1 and 100 characters.');
+				return;
+			}
+			if (!text) {
+				showError('Note content cannot be empty.');
+				return;
+			}
+
+			saveBtn.disabled = true;
+			saveBtnText.textContent = 'Saving...';
+
+			try {
+				const { error } = await noteService.patch(activeModalNoteId, title, text);
+				if (error) {
+					showError('Failed to save changes.');
+				} else {
+					const noteObj = currentNotes.find((n) => n.id === activeModalNoteId);
+					if (noteObj) {
+						noteObj.title = title;
+						noteObj.text = text;
+					}
+					renderNotes();
+					if (noteModal) noteModal.close();
+				}
+			} catch (err: any) {
+				showError(err.message || 'An error occurred while saving the note.');
+			} finally {
+				saveBtn.disabled = false;
+				saveBtnText.textContent = 'Save Changes';
+			}
+		});
+	}
+
+	// Close Modal
+	if (closeModalBtn && noteModal) {
+		closeModalBtn.addEventListener('click', () => {
+			noteModal.close();
+		});
+	}
+
+	// Copy Content
+	if (modalCopyBtn && modalCopyText && modalTextInput) {
+		modalCopyBtn.addEventListener('click', () => {
+			const textToCopy = modalTextInput.value || '';
+			navigator.clipboard.writeText(textToCopy).then(() => {
+				modalCopyText.textContent = 'Copied!';
+				setTimeout(() => { modalCopyText.textContent = 'Copy Content'; }, 2000);
+			}).catch(() => {
+				showError('Failed to copy note content.');
+			});
+		});
+	}
+
+	// Delete Note
+	if (modalDeleteBtn && noteModal) {
+		modalDeleteBtn.addEventListener('click', async () => {
+			if (!activeModalNoteId) return;
+			if (!(await customConfirm('Are you sure you want to delete this note?'))) return;
+
+			modalDeleteBtn.disabled = true;
+			try {
+				const { error } = await noteService.delete(activeModalNoteId);
+				if (error) {
+					showError('Failed to delete note.');
+				} else {
+					currentNotes = currentNotes.filter((n) => n.id !== activeModalNoteId);
+					renderNotes();
+					if (noteModal) noteModal.close();
+				}
+			} catch (err) {
+				showError('Error deleting note.');
+			} finally {
+				modalDeleteBtn.disabled = false;
+			}
+		});
+	}
+
+	// Render Files List
+	function renderFiles() {
+		if (!filesList || !filesCounter) return;
+
+		filesCounter.textContent = `${currentFiles.length} / 3 (Max 5MB each)`;
+
+		if (currentFiles.length === 0) {
+			filesList.innerHTML = `
+				<div class="empty-state">
+					<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5" aria-hidden="true" style="margin-bottom: 0.5rem;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+					<p>No files uploaded yet.</p>
+					<small>Upload images or documents to access them from your other device.</small>
+				</div>
+			`;
+			return;
+		}
+
+		filesList.innerHTML = `
+			<div class="table-container">
+				<table class="data-table">
+					<thead>
+						<tr>
+							<th style="width: 45%;">Name</th>
+							<th style="width: 20%;">Size</th>
+							<th style="width: 20%;">Created At</th>
+							<th class="action-col" style="width: 15%;"></th>
+						</tr>
+					</thead>
+					<tbody>
+						${currentFiles.map((file) => `
+							<tr data-id="${file.id}">
+								<td class="title-cell">
+									<div class="file-icon-title">
+										<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+										<span class="item-title-text" dir="auto">${escapeHtml(file.name)}</span>
+									</div>
+								</td>
+								<td class="file-size" dir="ltr">${formatBytes(file.size)}</td>
+								<td class="item-time" dir="ltr">${formatDate(file.created_at)}</td>
+								<td class="action-col">
+									<div class="btn-group-sm" style="display: flex; gap: 0.25rem;">
+										<button type="button" class="btn btn-secondary btn-xs download-file-btn" data-id="${file.id}" data-name="${escapeHtml(file.name)}" title="Download">
+											<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+										</button>
+										<button type="button" class="btn btn-danger-subtle btn-xs delete-file-btn" data-id="${file.id}" title="Delete">
+											<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+										</button>
+									</div>
+								</td>
+							</tr>
+						`).join('')}
+					</tbody>
+				</table>
+			</div>
+		`;
+
+		// Attach download listeners
+		filesList.querySelectorAll('.download-file-btn').forEach((btn) => {
+			btn.addEventListener('click', async (e) => {
+				e.stopPropagation();
+				const fileId = btn.getAttribute('data-id');
+				const fileName = btn.getAttribute('data-name');
+				if (!fileId) return;
+
+				const origText = btn.innerHTML;
+				btn.innerHTML = 'Fetching...';
+
+				try {
+					const { data, error } = await fileService.get(fileId);
+					if (error || !data || !data.fileUrl) {
+						showError('Failed to generate download URL.');
+					} else {
+						const a = document.createElement('a');
+						a.href = data.fileUrl;
+						a.download = fileName || 'download';
+						a.target = '_blank';
+						document.body.appendChild(a);
+						a.click();
+						document.body.removeChild(a);
+					}
+				} catch (err) {
+					showError('Error downloading file.');
+				} finally {
+					btn.innerHTML = origText;
+				}
+			});
+		});
+
+		// Attach delete listeners
+		filesList.querySelectorAll('.delete-file-btn').forEach((btn) => {
+			btn.addEventListener('click', async (e) => {
+				e.stopPropagation();
+				const fileId = btn.getAttribute('data-id');
+				if (!fileId) return;
+				if (!(await customConfirm('Are you sure you want to delete this file?'))) return;
+
+				try {
+					const { error } = await fileService.delete(fileId);
+					if (error) {
+						showError('Failed to delete file.');
+					} else {
+						currentFiles = currentFiles.filter((f) => f.id !== fileId);
+						renderFiles();
+					}
+				} catch (err) {
+					showError('Error deleting file.');
+				}
+			});
+		});
+	}
+
+	// File Upload Handling
+	if (uploadBtn && fileInput) {
+		uploadBtn.addEventListener('click', () => {
+			fileInput.click();
+		});
+
+		fileInput.addEventListener('change', () => {
+			if (fileInput.files && fileInput.files[0]) {
+				uploadFile(fileInput.files[0]);
+			}
+		});
+	}
+
+	async function uploadFile(file: File) {
+		if (currentFiles.length >= 3) {
+			showError('You have reached the maximum limit of 3 files for this session.');
+			return;
+		}
+
+		if (file.size > 5 * 1024 * 1024) {
+			showError('File size exceeds the 5MB limit.');
+			return;
+		}
+
+		if (uploadBtn) uploadBtn.innerHTML = '<span>Uploading...</span>';
+
+		try {
+			const { data, error } = await fileService.post(file);
+			if (error) {
+				let errorMsg = 'Failed to upload file.';
+				if (typeof error === 'object' && error !== null && 'message' in error) {
+					errorMsg = (error as any).message;
+				} else if (typeof error === 'string') {
+					errorMsg = error;
+				}
+				showError(errorMsg);
+			} else {
+				const resData = (data as any)?.data || data || {};
+				const fileId = resData.id || resData.data?.id;
+
+				if (!fileId) {
+					await loadWorkspaceData();
+				} else {
+					const newFile = {
+						id: fileId,
+						name: resData.name || file.name,
+						size: resData.size || file.size,
+						created_at: resData.created_at || new Date().toISOString(),
+					};
+					currentFiles.push(newFile);
+					renderFiles();
+				}
+			}
+		} catch (err: any) {
+			showError(err.message || 'An error occurred while uploading the file.');
+		} finally {
+			if (uploadBtn) uploadBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg><span>+ Upload File</span>';
+			if (fileInput) fileInput.value = '';
+		}
+	}
+
+	// Helpers
+	function escapeHtml(str: string): string {
+		return str
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;')
+			.replace(/'/g, '&#039;');
+	}
+
+	function formatDate(isoStr: string): string {
+		if (!isoStr) return '';
+		const d = new Date(isoStr);
+		return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+	}
+
+	function formatBytes(bytes: number): string {
+		if (bytes === 0) return '0 B';
+		const k = 1024;
+		const sizes = ['B', 'KB', 'MB', 'GB'];
+		const i = Math.floor(Math.log(bytes) / Math.log(k));
+		return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+	}
+
+	// Kickoff load
+	loadWorkspaceData();
+</script>
+
+<style is:global>
+	.session-data-container {
+		padding: 2rem 1.5rem 4rem;
+		display: flex;
+		flex-direction: column;
+		gap: 2rem;
+		max-width: 1200px;
+	}
+
+	/* Header Bar */
+	.session-header-bar {
+		background: var(--bg-surface);
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-lg);
+		padding: 1.5rem 2rem;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.5rem;
+		box-shadow: var(--shadow-lg);
+		flex-wrap: wrap;
+	}
+
+	.session-info {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+
+	.session-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		color: var(--accent-emerald);
+		background: rgba(16, 185, 129, 0.1);
+		border: 1px solid rgba(16, 185, 129, 0.3);
+		padding: 0.2rem 0.55rem;
+		border-radius: var(--radius-full);
+		width: fit-content;
+	}
+
+	.kbd-shortcut-badge {
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		background: rgba(0, 0, 0, 0.25);
+		border: 1px solid rgba(255, 255, 255, 0.2);
+		border-radius: 4px;
+		padding: 0.1rem 0.35rem;
+		margin-left: 0.25rem;
+		opacity: 0.85;
+		display: inline-block;
+	}
+
+	@media (max-width: 640px) {
+		.kbd-shortcut-badge {
+			display: none;
+		}
+	}
+
+	.pulse-dot {
+		width: 6px;
+		height: 6px;
+		background-color: var(--accent-emerald);
+		border-radius: 50%;
+		box-shadow: 0 0 8px var(--accent-emerald);
+	}
+
+	.session-name-title {
+		font-size: 1.6rem;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+	}
+
+	.session-timer-box {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		background: var(--bg-root);
+		border: 1px solid var(--border-subtle);
+		padding: 0.5rem 1.25rem;
+		border-radius: var(--radius-md);
+	}
+
+	.timer-label {
+		font-size: 0.65rem;
+		font-family: var(--font-mono);
+		color: var(--text-muted);
+		letter-spacing: 0.05em;
+	}
+
+	.timer-digits {
+		font-family: var(--font-mono);
+		font-size: 1.5rem;
+		font-weight: 800;
+		color: var(--accent-cyan);
+	}
+
+	.header-actions {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	/* Workspace Split Grid */
+	.workspace-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 2.5rem;
+	}
+
+	@media (max-width: 1024px) {
+		.workspace-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.workspace-pane {
+		background: var(--bg-surface);
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-lg);
+		padding: 1.75rem;
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
+		box-shadow: var(--shadow-md);
+	}
+
+	.pane-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding-bottom: 0.75rem;
+		border-bottom: 1px solid var(--border-subtle);
+	}
+
+	.pane-title-group {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+	}
+
+	.pane-title-group h2 {
+		font-size: 1.25rem;
+		font-weight: 700;
+	}
+
+	.capacity-pill {
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--accent-cyan);
+		background: var(--accent-cyan-glow);
+		border: 1px solid rgba(6, 182, 212, 0.3);
+		padding: 0.25rem 0.65rem;
+		border-radius: var(--radius-full);
+	}
+
+	.pill-emerald {
+		color: var(--accent-emerald);
+		background: rgba(16, 185, 129, 0.1);
+		border-color: rgba(16, 185, 129, 0.3);
+	}
+
+	/* Dropzone Area */
+	.dropzone-area {
+		background: var(--bg-root);
+		border: 2px dashed var(--border-subtle);
+		border-radius: var(--radius-md);
+		padding: 1.5rem 1rem;
+		text-align: center;
+		transition: all 0.2s ease;
+	}
+
+	.dropzone-active {
+		border-color: var(--accent-emerald);
+		background: rgba(16, 185, 129, 0.05);
+	}
+
+	.dropzone-content {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.35rem;
+	}
+
+	.dropzone-icon {
+		color: var(--accent-emerald);
+		margin-bottom: 0.25rem;
+	}
+
+	.dropzone-text {
+		font-size: 0.875rem;
+		color: var(--text-primary);
+	}
+
+	.inline-btn {
+		background: none;
+		border: none;
+		color: var(--accent-emerald);
+		text-decoration: underline;
+		cursor: pointer;
+		font-weight: 600;
+		padding: 0;
+	}
+
+	.dropzone-sub {
+		font-size: 0.725rem;
+		color: var(--text-muted);
+	}
+
+	/* Items List */
+	.items-list {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		min-height: 120px;
+	}
+
+	.empty-state {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		padding: 2.5rem 1rem;
+		text-align: center;
+		color: var(--text-muted);
+		gap: 0.25rem;
+		border: 1px dashed var(--border-subtle);
+		border-radius: var(--radius-md);
+	}
+
+	.empty-state p {
+		font-size: 0.9rem;
+		font-weight: 500;
+	}
+
+	.empty-state small {
+		font-size: 0.75rem;
+	}
+
+	/* Data Table Styling */
+	.table-container {
+		width: 100%;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-md);
+		background: var(--bg-root);
+		overflow-x: auto;
+	}
+
+	.data-table {
+		width: 100%;
+		border-collapse: collapse;
+		table-layout: fixed;
+		font-size: 0.85rem;
+		text-align: center;
+	}
+
+	.data-table th {
+		background: rgba(255, 255, 255, 0.02);
+		color: var(--text-muted);
+		font-weight: 600;
+		padding: 0.85rem 1.25rem;
+		border-bottom: 1px solid var(--border-subtle);
+		text-transform: capitalize;
+		white-space: nowrap;
+		text-align: center;
+	}
+
+	.data-table td {
+		padding: 0.85rem 1.25rem;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+		color: var(--text-primary);
+		vertical-align: middle;
+		text-align: center;
+	}
+
+	.data-table tbody tr:last-child td {
+		border-bottom: none;
+	}
+
+	.data-table tbody tr:hover {
+		background: rgba(255, 255, 255, 0.02);
+	}
+
+	.action-col {
+		width: 1%;
+		white-space: nowrap;
+		text-align: center;
+	}
+
+	.item-card-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+
+	.file-icon-title {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		max-width: 100%;
+		overflow: hidden;
+		vertical-align: middle;
+	}
+
+	.item-title-text {
+		display: inline-block;
+		max-width: 100%;
+		font-size: 0.925rem;
+		font-weight: 600;
+		color: var(--text-primary);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		vertical-align: middle;
+		text-align: center;
+	}
+
+	.item-time {
+		font-family: var(--font-mono);
+		font-size: 0.725rem;
+		color: var(--text-muted);
+	}
+
+	.file-size {
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--accent-emerald);
+	}
+
+	.item-snippet {
+		font-size: 0.8rem;
+		color: var(--text-secondary);
+	}
+
+	.file-actions {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-top: 0.25rem;
+		padding-top: 0.5rem;
+		border-top: 1px solid rgba(255, 255, 255, 0.05);
+	}
+
+	.btn-group-sm {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+	}
+
+	.btn-xs {
+		min-height: 44px;
+		padding: 0.4rem 0.75rem;
+		font-size: 0.8rem;
+		border-radius: var(--radius-sm);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.btn-danger-subtle {
+		background: var(--accent-rose-glow);
+		color: var(--accent-rose);
+		border: 1px solid rgba(239, 68, 68, 0.25);
+	}
+
+	.btn-danger-subtle:hover {
+		background: rgba(239, 68, 68, 0.25);
+		border-color: var(--accent-rose);
+	}
+
+	/* Modal Styling */
+	.note-dialog {
+		background: transparent;
+		border: none;
+		padding: 0;
+		max-width: 620px;
+		width: 92vw;
+		margin: auto;
+	}
+
+	.note-dialog::backdrop {
+		background: rgba(0, 0, 0, 0.8);
+		backdrop-filter: blur(4px);
+	}
+
+	.dialog-card {
+		background: var(--bg-surface);
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-lg);
+		padding: 1.75rem;
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
+		box-shadow: var(--shadow-lg);
+	}
+
+	.dialog-header {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		position: relative;
+	}
+
+	.dialog-title {
+		font-size: 1.25rem;
+		font-weight: 700;
+		text-align: center;
+		flex: 1;
+	}
+
+	.dialog-close-btn {
+		position: absolute;
+		right: 0;
+		background: none;
+		border: none;
+		font-size: 1.5rem;
+		color: var(--text-muted);
+		cursor: pointer;
+		padding: 0.25rem;
+		line-height: 1;
+	}
+
+	.dialog-close-btn:hover {
+		color: var(--text-primary);
+	}
+
+	.modal-form {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+
+	.form-label-sm {
+		display: block;
+		font-size: 0.8rem;
+		font-weight: 600;
+		margin-bottom: 0.35rem;
+		color: var(--text-secondary);
+	}
+
+	.form-textarea-modal {
+		resize: vertical;
+		min-height: 160px;
+		font-family: var(--font-mono);
+		font-size: 0.875rem;
+		line-height: 1.5;
+	}
+
+	.dialog-footer {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.75rem;
+		margin-top: 0.5rem;
+		flex-wrap: wrap;
+	}
+</style>
