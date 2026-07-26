@@ -17,3 +17,14 @@
 		<button type="button" class="btn btn-secondary" onclick="document.getElementById('error-dialog').close()">Close</button>
 	</div>
 </dialog>
+
+<script>
+	const errDialog = document.getElementById('error-dialog') as HTMLDialogElement | null;
+	if (errDialog) {
+		errDialog.addEventListener('click', (e) => {
+			if (e.target === errDialog) {
+				errDialog.close();
+			}
+		});
+	}
+</script>

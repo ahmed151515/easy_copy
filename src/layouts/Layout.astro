@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import ErrorDialog from '../components/ErrorDialog.astro';
 import SessionBadge from '../components/SessionBadge.astro';
+import QuantumCanvas from '../components/QuantumCanvas.astro';
 
 interface Props {
 	title?: string;
@@ -29,8 +30,11 @@ const {
 		<meta name="description" content={description} />
 	</head>
 	<body>
+		<!-- Tactical Quantum Canvas Backdrop -->
+		<QuantumCanvas />
+
 		<!-- Site Header -->
-		<header class="site-header">
+		<header class="site-header" style="view-transition-name: site-header;">
 			<div class="container header-container">
 				<a href="/" class="brand-logo" aria-label="Easy Copy Home">
 					<div class="logo-icon">
@@ -40,7 +44,6 @@ const {
 						</svg>
 					</div>
 					<span class="logo-text">Easy<span class="logo-highlight">Copy</span></span>
-					<SessionBadge variant="cyan">v1.0</SessionBadge>
 				</a>
 
 				<nav class="header-nav">
