@@ -41,6 +41,10 @@ import SessionBadge from '../components/SessionBadge.astro';
 					</a>
 				</div>
 
+				<p class="hero-decision-help">
+					No active session yet? <strong>Create New Session</strong>. Already have session credentials? <strong>Join Session</strong>.
+				</p>
+
 				<div class="hero-trust-row">
 					<div class="trust-item">
 						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -48,12 +52,18 @@ import SessionBadge from '../components/SessionBadge.astro';
 					</div>
 					<div class="trust-item">
 						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-						<span>100% automatic auto-purge</span>
+						<span>Auto-purged after 15, 30, or 60 minutes</span>
 					</div>
 					<div class="trust-item">
 						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-						<span>Encrypted Edge backend</span>
+						<span>Browser requests flow through server-side functions</span>
 					</div>
+				</div>
+
+				<div class="hero-proof-strip" aria-label="Trust details">
+					<span><strong>Session auth:</strong> Name + password required</span>
+					<span><strong>Password handling:</strong> Server-side bcrypt hashing</span>
+					<span><strong>Storage policy:</strong> Expired sessions and contents are purged</span>
 				</div>
 			</div>
 
@@ -62,12 +72,12 @@ import SessionBadge from '../components/SessionBadge.astro';
 				<div class="preview-card">
 					<div class="preview-header">
 						<div class="preview-session-info">
-							<span class="preview-label">ACTIVE SESSION</span>
+							<span class="preview-label">EXAMPLE SESSION</span>
 							<span class="preview-session-name">library-laptop-99</span>
 						</div>
 						<div class="preview-timer-badge">
 							<span class="dot-indicator" aria-hidden="true"></span>
-							<span class="preview-timer" id="hero-countdown">15:00</span>
+							<span class="preview-timer">15:00 demo</span>
 						</div>
 					</div>
 
@@ -103,6 +113,39 @@ import SessionBadge from '../components/SessionBadge.astro';
 					</div>
 				</div>
 			</div>
+		</div>
+	</section>
+
+	<section class="how-section" aria-labelledby="how-title">
+		<div class="container">
+			<div class="section-header how-header">
+				<h2 class="section-title" id="how-title">How Easy Copy Works</h2>
+				<p class="section-subtitle">Fast handoff in three steps, with a built-in expiry window.</p>
+			</div>
+
+			<ol class="how-steps">
+				<li class="how-step">
+					<span class="how-step-number" aria-hidden="true">1</span>
+					<div>
+						<h3>Create a temporary session</h3>
+						<p>Set a session name, password, and time limit (15, 30, or 60 minutes).</p>
+					</div>
+				</li>
+				<li class="how-step">
+					<span class="how-step-number" aria-hidden="true">2</span>
+					<div>
+						<h3>Open it on the other device</h3>
+						<p>Use the same name and password to join and transfer files or notes.</p>
+					</div>
+				</li>
+				<li class="how-step">
+					<span class="how-step-number" aria-hidden="true">3</span>
+					<div>
+						<h3>Let it expire automatically</h3>
+						<p>When the timer ends, cleanup removes the session data and stored items.</p>
+					</div>
+				</li>
+			</ol>
 		</div>
 	</section>
 
@@ -149,9 +192,9 @@ import SessionBadge from '../components/SessionBadge.astro';
 							<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
 						</svg>
 					</div>
-					<h3 class="feature-title">Zero direct DB Access</h3>
+					<h3 class="feature-title">No Direct Browser DB Login</h3>
 					<p class="feature-desc">
-						Browsers never receive direct database credentials. All operations go through Supabase Edge Functions with server-side bcrypt password hashing and session isolation.
+						The browser does not use direct database credentials. Requests pass through server-side functions that validate session access before reading or writing data.
 					</p>
 				</div>
 			</div>
@@ -206,23 +249,6 @@ import SessionBadge from '../components/SessionBadge.astro';
 		</div>
 	</section>
 </Layout>
-
-<script>
-	// Simple interactive countdown simulation for the hero card preview
-	let secondsRemaining = 15 * 60;
-	const timerEl = document.getElementById('hero-countdown');
-
-	if (timerEl) {
-		setInterval(() => {
-			if (secondsRemaining > 0) {
-				secondsRemaining--;
-				const mins = Math.floor(secondsRemaining / 60);
-				const secs = secondsRemaining % 60;
-				timerEl.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-			}
-		}, 1000);
-	}
-</script>
 
 <style>
 	/* Hero Section */
@@ -284,9 +310,18 @@ import SessionBadge from '../components/SessionBadge.astro';
 	}
 
 	.text-gradient {
-		background: linear-gradient(135deg, var(--accent-cyan) 0%, #38bdf8 100%);
+		color: #67e8f9;
+		background: linear-gradient(135deg, #67e8f9 0%, #22d3ee 55%, #06b6d4 100%);
 		-webkit-background-clip: text;
 		-webkit-text-fill-color: transparent;
+	}
+
+	@media (prefers-contrast: more) {
+		.text-gradient {
+			background: none;
+			-webkit-text-fill-color: currentColor;
+			color: var(--text-primary);
+		}
 	}
 
 	.hero-subtitle {
@@ -301,6 +336,16 @@ import SessionBadge from '../components/SessionBadge.astro';
 		flex-wrap: wrap;
 		gap: 1rem;
 		margin-top: 0.5rem;
+	}
+
+	.hero-decision-help {
+		font-size: 0.92rem;
+		color: var(--text-secondary);
+		margin-top: -0.25rem;
+	}
+
+	.hero-decision-help strong {
+		color: var(--text-primary);
 	}
 
 	.hero-trust-row {
@@ -318,6 +363,23 @@ import SessionBadge from '../components/SessionBadge.astro';
 		gap: 0.4rem;
 		font-size: 0.85rem;
 		color: var(--text-secondary);
+	}
+
+	.hero-proof-strip {
+		display: grid;
+		gap: 0.65rem;
+		margin-top: 1rem;
+		padding: 0.95rem 1rem;
+		background: rgba(255, 255, 255, 0.02);
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-md);
+		font-size: 0.84rem;
+		color: var(--text-secondary);
+	}
+
+	.hero-proof-strip strong {
+		color: var(--text-primary);
+		font-weight: 600;
 	}
 
 	/* Hero Preview Card */
@@ -354,7 +416,7 @@ import SessionBadge from '../components/SessionBadge.astro';
 
 	.preview-label {
 		font-family: var(--font-mono);
-		font-size: 0.68rem;
+		font-size: 0.75rem;
 		color: var(--text-muted);
 		letter-spacing: 0.05em;
 	}
@@ -379,8 +441,66 @@ import SessionBadge from '../components/SessionBadge.astro';
 	.preview-timer {
 		font-family: var(--font-mono);
 		font-weight: 600;
-		font-size: 0.85rem;
+		font-size: 0.8rem;
 		color: var(--accent-emerald);
+	}
+
+	/* How It Works */
+	.how-section {
+		padding: 2.5rem 0 1.5rem;
+	}
+
+	.how-header {
+		margin-bottom: 2rem;
+	}
+
+	.how-steps {
+		list-style: none;
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 1rem;
+		padding: 0;
+	}
+
+	@media (min-width: 860px) {
+		.how-steps {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+
+	.how-step {
+		display: flex;
+		gap: 0.9rem;
+		padding: 1.2rem;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-md);
+	}
+
+	.how-step-number {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 1.7rem;
+		height: 1.7rem;
+		border-radius: var(--radius-full);
+		background: var(--accent-cyan-glow);
+		color: var(--accent-cyan);
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		font-weight: 700;
+		flex: 0 0 auto;
+	}
+
+	.how-step h3 {
+		font-size: 0.98rem;
+		margin-bottom: 0.4rem;
+	}
+
+	.how-step p {
+		font-size: 0.88rem;
+		line-height: 1.55;
+		color: var(--text-secondary);
 	}
 
 	.preview-body {
@@ -448,7 +568,7 @@ import SessionBadge from '../components/SessionBadge.astro';
 
 	/* Features Grid */
 	.features-section {
-		padding: 4rem 0;
+		padding: 3.2rem 0 4rem;
 		border-top: 1px solid var(--border-subtle);
 	}
 

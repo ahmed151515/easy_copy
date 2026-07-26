@@ -288,9 +288,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   .pulse-dot {
     animation: none !important;
   }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+  .btn,
+  .feature-card,
+  .password-toggle-btn,
+  .dialog-close-btn,
+  .form-input,
+  .form-textarea {
+    transition-duration: 0.01ms !important;
+    transform: none !important;
   }
 }
 
