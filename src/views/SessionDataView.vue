@@ -1,0 +1,1000 @@
+<template>
+  <div class="container session-data-container">
+    <!-- Active Session Header Bar -->
+    <header class="session-header-bar tactical-border-container laser-corners">
+      <div class="session-info">
+        <SessionBadge variant="emerald" :pulse="true">LIVE SESSION</SessionBadge>
+        <h1 class="session-name-title">{{ currentSessionName || 'Loading session...' }}</h1>
+      </div>
+
+      <div class="session-timer-box">
+        <span class="timer-label">SESSION EXPIRES IN</span>
+        <div class="timer-digits">{{ formattedTimeRemaining }}</div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-danger btn-sm" title="Permanently end session & purge all data" @click="confirmEndSession">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+            <line x1="12" y1="2" x2="12" y2="12"></line>
+          </svg>
+          <span>End Session</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace Grid -->
+    <div class="workspace-grid">
+      <!-- LEFT COLUMN: NOTES MANAGEMENT -->
+      <section class="workspace-pane tactical-border-container" aria-labelledby="notes-pane-title">
+        <div class="pane-header">
+          <div class="pane-title-group">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            <h2 id="notes-pane-title">Text Notes</h2>
+            <span class="capacity-pill">{{ currentNotes.length }} / 5</span>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" title="Create a new note (Ctrl+N / Cmd+N)" :disabled="currentNotes.length >= 5" @click="openCreateNoteModal">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <span>+ Add Note</span>
+          </button>
+        </div>
+
+        <!-- Notes List -->
+        <div class="items-list">
+          <div v-if="currentNotes.length === 0" class="empty-state">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5" aria-hidden="true" style="margin-bottom: 0.5rem;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            <p>No notes created yet.</p>
+            <small>Click "+ Add Note" above to write and share notes across devices.</small>
+          </div>
+
+          <div v-else class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 50%;">Title</th>
+                  <th style="width: 30%;">Created At</th>
+                  <th class="action-col" style="width: 20%;"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="note in currentNotes" :key="note.id" :data-id="note.id">
+                  <td class="title-cell">
+                    <span class="item-title-text" dir="auto">{{ note.title }}</span>
+                  </td>
+                  <td class="item-time" dir="ltr">{{ formatDate(note.created_at) }}</td>
+                  <td class="action-col">
+                    <button type="button" class="btn btn-secondary btn-xs view-note-btn" @click="openEditNoteModal(note.id)">View</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: FILE TRANSFERS -->
+      <section class="workspace-pane" aria-labelledby="files-pane-title">
+        <div class="pane-header">
+          <div class="pane-title-group">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <h2 id="files-pane-title">Shared Files</h2>
+            <span class="capacity-pill pill-emerald">{{ currentFiles.length }} / 3 (Max 5MB each)</span>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" title="Upload a new file" :disabled="currentFiles.length >= 3 || isUploadingFile" @click="triggerFileInput">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <span>{{ isUploadingFile ? 'Uploading...' : '+ Upload File' }}</span>
+          </button>
+        </div>
+
+        <input type="file" ref="fileInputRef" class="sr-only" @change="onFileSelected" />
+
+        <!-- Files List -->
+        <div class="items-list">
+          <div v-if="currentFiles.length === 0" class="empty-state">
+            <p>No files uploaded yet.</p>
+            <small>Upload images or documents to access them from your other device.</small>
+          </div>
+
+          <div v-else class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 45%;">Name</th>
+                  <th style="width: 20%;">Size</th>
+                  <th style="width: 20%;">Created At</th>
+                  <th class="action-col" style="width: 15%;"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="file in currentFiles" :key="file.id" :data-id="file.id">
+                  <td class="title-cell">
+                    <div class="file-icon-title">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                      <span class="item-title-text" dir="auto">{{ file.name }}</span>
+                    </div>
+                  </td>
+                  <td class="file-size" dir="ltr">{{ formatBytes(file.size) }}</td>
+                  <td class="item-time" dir="ltr">{{ formatDate(file.created_at) }}</td>
+                  <td class="action-col">
+                    <div class="btn-group-sm" style="display: flex; gap: 0.25rem;">
+                      <button type="button" class="btn btn-secondary btn-xs download-file-btn" :disabled="downloadingFileId === file.id" title="Download" @click="downloadFile(file.id, file.name)">
+                        <span>{{ downloadingFileId === file.id ? 'Fetching...' : '' }}</span>
+                        <svg v-if="downloadingFileId !== file.id" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                      </button>
+                      <button type="button" class="btn btn-danger-subtle btn-xs delete-file-btn" title="Delete" @click="deleteFile(file.id)">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Unified Note Composer & Editor Modal Dialog -->
+    <dialog ref="noteModalRef" class="note-dialog" @click="onModalBackdropClick($event, noteModalRef)">
+      <div class="dialog-card">
+        <div class="dialog-header">
+          <h3 class="dialog-title">{{ modalMode === 'create' ? 'Create New Note' : 'View / Edit Note' }}</h3>
+          <button type="button" class="dialog-close-btn" aria-label="Close note dialog" @click="closeNoteModal">&times;</button>
+        </div>
+
+        <form class="modal-form" @submit.prevent="handleNoteModalSubmit">
+          <div class="form-group-sm">
+            <label for="modal-note-title-input" class="form-label-sm">Title</label>
+            <input
+              type="text"
+              id="modal-note-title-input"
+              class="form-input form-input-sm"
+              placeholder="Note Title (e.g. WiFi Code, Links)"
+              maxlength="100"
+              required
+              v-model="modalNoteTitle"
+            />
+          </div>
+
+          <div class="form-group-sm">
+            <label for="modal-note-text-input" class="form-label-sm">Content</label>
+            <textarea
+              id="modal-note-text-input"
+              class="form-input form-textarea-modal"
+              placeholder="Type or paste your note content here..."
+              rows="6"
+              required
+              v-model="modalNoteText"
+            ></textarea>
+          </div>
+
+          <div class="dialog-footer">
+            <!-- Create Action Button -->
+            <button v-if="modalMode === 'create'" type="submit" class="btn btn-primary btn-sm" :disabled="isSavingNote">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span>{{ isSavingNote ? 'Creating...' : 'Create Note' }}</span>
+            </button>
+
+            <!-- Save Changes Button (Edit Mode) -->
+            <button v-if="modalMode === 'edit'" type="button" class="btn btn-primary btn-sm" :disabled="isSavingNote" @click="saveNoteEdits">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+              <span>{{ isSavingNote ? 'Saving...' : 'Save Changes' }}</span>
+            </button>
+
+            <!-- Copy Button (Edit Mode) -->
+            <button v-if="modalMode === 'edit'" type="button" class="btn btn-secondary btn-sm" @click="copyNoteContent">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <span>{{ copyBtnText }}</span>
+            </button>
+
+            <!-- Delete Button (Edit Mode) -->
+            <button v-if="modalMode === 'edit'" type="button" class="btn btn-danger btn-sm" :disabled="isDeletingNote" @click="deleteActiveNote">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              <span>Delete Note</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- Custom Confirm Dialog -->
+    <dialog ref="confirmDialogRef" class="note-dialog" @click="onModalBackdropClick($event, confirmDialogRef)">
+      <div class="dialog-card" style="max-width: 440px; margin: auto;">
+        <div class="dialog-header" style="display: flex; align-items: center; gap: 0.75rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.75rem; margin-bottom: 1rem;">
+          <div style="width: 36px; height: 36px; border-radius: var(--radius-md); background: var(--accent-amber-glow); border: 1px solid rgba(245, 158, 11, 0.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-amber)" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          </div>
+          <h3 class="dialog-title" style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin: 0;">{{ confirmTitle }}</h3>
+        </div>
+        <div class="modal-body" style="margin-bottom: 1.5rem; font-size: 0.95rem; line-height: 1.5; color: var(--text-secondary);">
+          {{ confirmMessage }}
+        </div>
+        <div class="dialog-footer" style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+          <button type="button" class="btn btn-secondary btn-sm" @click="handleConfirmResponse(false)">Cancel</button>
+          <button type="button" class="btn btn-primary btn-sm" @click="handleConfirmResponse(true)">Confirm</button>
+        </div>
+      </div>
+    </dialog>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted, onUnmounted } from 'vue';
+import { useRouter } from 'vue-router';
+import SessionBadge from '../components/SessionBadge.vue';
+import { sessionService, noteService, fileService } from '../services';
+import { showError, parseEdgeError } from '../services/errorDialog';
+import { useSeo } from '../composables/useSeo';
+
+useSeo({
+  title: 'Active Session',
+  description: 'Easy Copy active session workspace.',
+  noindex: true,
+});
+
+const router = useRouter();
+
+// Auth Credentials
+const { session_name: sessionName, session_pass: sessionPass } = sessionService.getCredentials();
+
+if (!sessionName || !sessionPass) {
+  router.push('/sessions');
+}
+
+// Reactive Data
+const currentSessionName = ref(sessionName || '');
+const currentNotes = ref<any[]>([]);
+const currentFiles = ref<any[]>([]);
+const formattedTimeRemaining = ref('00:00');
+
+let timerInterval: any = null;
+
+// File Upload / Download States
+const fileInputRef = ref<HTMLInputElement | null>(null);
+const isUploadingFile = ref(false);
+const downloadingFileId = ref<string | null>(null);
+
+// Modal Dialog Refs
+const noteModalRef = ref<HTMLDialogElement | null>(null);
+const confirmDialogRef = ref<HTMLDialogElement | null>(null);
+
+// Note Modal State
+const modalMode = ref<'create' | 'edit'>('create');
+const activeModalNoteId = ref<string | null>(null);
+const modalNoteTitle = ref('');
+const modalNoteText = ref('');
+const isSavingNote = ref(false);
+const isDeletingNote = ref(false);
+const copyBtnText = ref('Copy Content');
+
+// Confirm Modal Promise Resolver State
+const confirmTitle = ref('Confirm Action');
+const confirmMessage = ref('Are you sure you want to proceed?');
+let confirmResolver: ((value: boolean) => void) | null = null;
+
+function customConfirm(message: string, title: string = 'Confirm Action'): Promise<boolean> {
+  return new Promise((resolve) => {
+    confirmMessage.value = message;
+    confirmTitle.value = title;
+    confirmResolver = resolve;
+    if (confirmDialogRef.value) {
+      confirmDialogRef.value.showModal();
+    } else {
+      resolve(window.confirm(message));
+    }
+  });
+}
+
+function handleConfirmResponse(response: boolean) {
+  if (confirmDialogRef.value) {
+    confirmDialogRef.value.close();
+  }
+  if (confirmResolver) {
+    confirmResolver(response);
+    confirmResolver = null;
+  }
+}
+
+function onModalBackdropClick(event: MouseEvent, dialogEl: HTMLDialogElement | null) {
+  if (dialogEl && event.target === dialogEl) {
+    if (dialogEl === confirmDialogRef.value) {
+      handleConfirmResponse(false);
+    } else {
+      dialogEl.close();
+    }
+  }
+}
+
+// Lifecycle Hooks
+onMounted(() => {
+  loadWorkspaceData();
+  document.addEventListener('keydown', handleGlobalKeydown);
+});
+
+onUnmounted(() => {
+  if (timerInterval) clearInterval(timerInterval);
+  document.removeEventListener('keydown', handleGlobalKeydown);
+});
+
+function handleGlobalKeydown(e: KeyboardEvent) {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') {
+    const activeEl = document.activeElement;
+    const isEditing = activeEl && (
+      activeEl.tagName === 'INPUT' ||
+      activeEl.tagName === 'TEXTAREA' ||
+      activeEl.getAttribute('contenteditable') === 'true'
+    );
+
+    if (!isEditing) {
+      e.preventDefault();
+      if (currentNotes.value.length < 5) {
+        openCreateNoteModal();
+      }
+    }
+  }
+}
+
+// Load Session Data
+async function loadWorkspaceData() {
+  try {
+    const { data, error } = await sessionService.get();
+
+    if (error || !data || !data.session) {
+      sessionService.removeCredentials();
+      const msg = await parseEdgeError(error);
+      showError(msg);
+      setTimeout(() => { router.push('/sessions'); }, 2000);
+      return;
+    }
+
+    const session = data.session;
+    currentSessionName.value = session.name || sessionName;
+    currentNotes.value = data.notes || [];
+    currentFiles.value = data.files || [];
+
+    startCountdownTimer(session.end_at);
+  } catch (err) {
+    console.error('Workspace load error:', err);
+    sessionService.removeCredentials();
+    const msg = await parseEdgeError(err);
+    showError(msg);
+    setTimeout(() => { router.push('/sessions'); }, 2000);
+  }
+}
+
+// Countdown Timer
+function startCountdownTimer(endAtIso: string) {
+  if (timerInterval) clearInterval(timerInterval);
+
+  function updateTimer() {
+    const end = new Date(endAtIso).getTime();
+    const now = new Date().getTime();
+    const diff = end - now;
+
+    if (diff <= 0) {
+      formattedTimeRemaining.value = '00:00';
+      clearInterval(timerInterval);
+      showError('Session has expired. All data has been purged.');
+      sessionService.removeCredentials();
+      setTimeout(() => { router.push('/sessions'); }, 2500);
+      return;
+    }
+
+    const minutes = Math.floor(diff / (1000 * 60));
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+    formattedTimeRemaining.value = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  }
+
+  updateTimer();
+  timerInterval = setInterval(updateTimer, 1000);
+}
+
+// End Session
+async function confirmEndSession() {
+  const confirmed = await customConfirm(
+    'Are you sure you want to end this session? All uploaded files and text notes will be permanently purged immediately.',
+    'End Active Session'
+  );
+  if (confirmed) {
+    try {
+      await sessionService.delete();
+    } catch (err) {
+      console.error('Error ending session:', err);
+    } finally {
+      sessionService.removeCredentials();
+      router.push('/sessions');
+    }
+  }
+}
+
+// Note Modal Handlers
+function openCreateNoteModal() {
+  if (currentNotes.value.length >= 5) {
+    showError('You have reached the maximum limit of 5 notes for this session.');
+    return;
+  }
+  modalMode.value = 'create';
+  activeModalNoteId.value = null;
+  modalNoteTitle.value = '';
+  modalNoteText.value = '';
+
+  if (noteModalRef.value) {
+    noteModalRef.value.showModal();
+  }
+}
+
+async function openEditNoteModal(noteId: string) {
+  modalMode.value = 'edit';
+  activeModalNoteId.value = noteId;
+  copyBtnText.value = 'Copy Content';
+
+  const localNote = currentNotes.value.find((n) => n.id === noteId);
+
+  if (localNote && localNote.text) {
+    modalNoteTitle.value = localNote.title || '';
+    modalNoteText.value = localNote.text || '';
+    if (noteModalRef.value) noteModalRef.value.showModal();
+    return;
+  }
+
+  modalNoteTitle.value = localNote ? localNote.title : '';
+  modalNoteText.value = 'Fetching content...';
+
+  if (noteModalRef.value) noteModalRef.value.showModal();
+
+  try {
+    const { data, error } = await noteService.get(noteId);
+    if (error || !data || !data.data) {
+      showError('Failed to fetch note content.');
+      closeNoteModal();
+      return;
+    }
+
+    const note = data.data;
+    if (localNote) localNote.text = note.text;
+    modalNoteTitle.value = note.title || '';
+    modalNoteText.value = note.text || '';
+  } catch (err) {
+    console.error('Fetch note error:', err);
+    showError('Failed to fetch note.');
+    closeNoteModal();
+  }
+}
+
+function closeNoteModal() {
+  if (noteModalRef.value) {
+    noteModalRef.value.close();
+  }
+}
+
+async function handleNoteModalSubmit() {
+  const title = modalNoteTitle.value.trim();
+  const text = modalNoteText.value.trim();
+
+  if (!title || title.length > 100) {
+    showError('Note title must be between 1 and 100 characters.');
+    return;
+  }
+  if (!text) {
+    showError('Note content cannot be empty.');
+    return;
+  }
+
+  if (modalMode.value === 'create') {
+    if (currentNotes.value.length >= 5) {
+      showError('You have reached the maximum limit of 5 notes for this session.');
+      return;
+    }
+
+    isSavingNote.value = true;
+
+    try {
+      const { data, error } = await noteService.post(title, text);
+      if (error) {
+        let errorMsg = 'Failed to create note.';
+        if (typeof error === 'object' && error !== null && 'message' in error) {
+          errorMsg = (error as any).message;
+        } else if (typeof error === 'string') {
+          errorMsg = error;
+        }
+        showError(errorMsg);
+      } else {
+        const resData = (data as any)?.data || data || {};
+        const noteId = resData.id || resData.data?.id;
+
+        if (!noteId) {
+          await loadWorkspaceData();
+        } else {
+          currentNotes.value.push({
+            id: noteId,
+            title: resData.title || title,
+            text: resData.text || text,
+            created_at: resData.created_at || new Date().toISOString(),
+          });
+        }
+        closeNoteModal();
+      }
+    } catch (err: any) {
+      showError(err.message || 'An error occurred while creating the note.');
+    } finally {
+      isSavingNote.value = false;
+    }
+  }
+}
+
+async function saveNoteEdits() {
+  if (!activeModalNoteId.value) return;
+
+  const title = modalNoteTitle.value.trim();
+  const text = modalNoteText.value.trim();
+
+  if (!title || title.length > 100) {
+    showError('Note title must be between 1 and 100 characters.');
+    return;
+  }
+  if (!text) {
+    showError('Note content cannot be empty.');
+    return;
+  }
+
+  isSavingNote.value = true;
+
+  try {
+    const { error } = await noteService.patch(activeModalNoteId.value, title, text);
+    if (error) {
+      showError('Failed to save changes.');
+    } else {
+      const noteObj = currentNotes.value.find((n) => n.id === activeModalNoteId.value);
+      if (noteObj) {
+        noteObj.title = title;
+        noteObj.text = text;
+      }
+      closeNoteModal();
+    }
+  } catch (err: any) {
+    showError(err.message || 'An error occurred while saving the note.');
+  } finally {
+    isSavingNote.value = false;
+  }
+}
+
+function copyNoteContent() {
+  const textToCopy = modalNoteText.value || '';
+  navigator.clipboard.writeText(textToCopy).then(() => {
+    copyBtnText.value = 'Copied!';
+    setTimeout(() => { copyBtnText.value = 'Copy Content'; }, 2000);
+  }).catch(() => {
+    showError('Failed to copy note content.');
+  });
+}
+
+async function deleteActiveNote() {
+  if (!activeModalNoteId.value) return;
+  if (!(await customConfirm('Are you sure you want to delete this note?'))) return;
+
+  isDeletingNote.value = true;
+  try {
+    const { error } = await noteService.delete(activeModalNoteId.value);
+    if (error) {
+      showError('Failed to delete note.');
+    } else {
+      currentNotes.value = currentNotes.value.filter((n) => n.id !== activeModalNoteId.value);
+      closeNoteModal();
+    }
+  } catch (err) {
+    showError('Error deleting note.');
+  } finally {
+    isDeletingNote.value = false;
+  }
+}
+
+// File Operations
+function triggerFileInput() {
+  if (fileInputRef.value) {
+    fileInputRef.value.click();
+  }
+}
+
+function onFileSelected(event: Event) {
+  const target = event.target as HTMLInputElement;
+  if (target.files && target.files[0]) {
+    uploadFile(target.files[0]);
+    target.value = '';
+  }
+}
+
+async function uploadFile(file: File) {
+  if (currentFiles.value.length >= 3) {
+    showError('You have reached the maximum limit of 3 files for this session.');
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    showError('File size exceeds the 5MB limit.');
+    return;
+  }
+
+  isUploadingFile.value = true;
+
+  try {
+    const { data, error } = await fileService.post(file);
+    if (error) {
+      let errorMsg = 'Failed to upload file.';
+      if (typeof error === 'object' && error !== null && 'message' in error) {
+        errorMsg = (error as any).message;
+      } else if (typeof error === 'string') {
+        errorMsg = error;
+      }
+      showError(errorMsg);
+    } else {
+      const resData = (data as any)?.data || data || {};
+      const fileId = resData.id || resData.data?.id;
+
+      if (!fileId) {
+        await loadWorkspaceData();
+      } else {
+        currentFiles.value.push({
+          id: fileId,
+          name: resData.name || file.name,
+          size: resData.size || file.size,
+          created_at: resData.created_at || new Date().toISOString(),
+        });
+      }
+    }
+  } catch (err) {
+    showError('Error uploading file.');
+  } finally {
+    isUploadingFile.value = false;
+  }
+}
+
+async function downloadFile(fileId: string, fileName: string) {
+  downloadingFileId.value = fileId;
+
+  try {
+    const { data, error } = await fileService.get(fileId);
+    if (error || !data || !data.fileUrl) {
+      showError('Failed to generate download URL.');
+    } else {
+      const a = document.createElement('a');
+      a.href = data.fileUrl;
+      a.download = fileName || 'download';
+      a.target = '_blank';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+  } catch (err) {
+    showError('Error downloading file.');
+  } finally {
+    downloadingFileId.value = null;
+  }
+}
+
+async function deleteFile(fileId: string) {
+  if (!(await customConfirm('Are you sure you want to delete this file?'))) return;
+
+  try {
+    const { error } = await fileService.delete(fileId);
+    if (error) {
+      showError('Failed to delete file.');
+    } else {
+      currentFiles.value = currentFiles.value.filter((f) => f.id !== fileId);
+    }
+  } catch (err) {
+    showError('Error deleting file.');
+  }
+}
+
+// Utility Helpers
+function formatBytes(bytes: number): string {
+  if (bytes === 0) return '0 B';
+  const k = 1024;
+  const sizes = ['B', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
+}
+
+function formatDate(isoString: string): string {
+  if (!isoString) return '--';
+  const date = new Date(isoString);
+  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+</script>
+
+<style scoped>
+.session-data-container {
+  padding: 2.5rem 1.5rem 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.session-header-bar {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  box-shadow: var(--shadow-lg);
+}
+
+@media (min-width: 768px) {
+  .session-header-bar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.session-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.session-name-title {
+  font-family: var(--font-mono);
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.session-timer-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+}
+
+@media (min-width: 768px) {
+  .session-timer-box {
+    align-items: center;
+  }
+}
+
+.timer-label {
+  font-family: var(--font-mono);
+  font-size: 0.725rem;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+.timer-digits {
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--accent-cyan);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+
+@media (min-width: 960px) {
+  .workspace-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.workspace-pane {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-height: 440px;
+}
+
+.pane-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.pane-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.pane-title-group h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.capacity-pill {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent-cyan);
+  background: var(--accent-cyan-glow);
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-full);
+}
+
+.pill-emerald {
+  color: var(--accent-emerald);
+  background: var(--accent-emerald-glow);
+}
+
+.items-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.empty-state {
+  margin: auto;
+  text-align: center;
+  padding: 3rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--text-muted);
+}
+
+.empty-state p {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.empty-state small {
+  margin-top: 0.35rem;
+  font-size: 0.825rem;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.data-table th,
+.data-table td {
+  padding: 0.75rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.data-table th {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.item-title-text {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.item-time,
+.file-size {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.file-icon-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.action-col {
+  text-align: right !important;
+}
+
+.btn-xs {
+  min-height: 32px;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.75rem;
+}
+
+.btn-danger-subtle {
+  background: var(--accent-rose-glow);
+  color: var(--accent-rose);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+.btn-danger-subtle:hover {
+  background: rgba(239, 68, 68, 0.3);
+}
+
+/* Modals */
+.note-dialog {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  padding: 0;
+  max-width: 580px;
+  width: 92%;
+  box-shadow: var(--shadow-lg);
+  margin: auto;
+}
+
+.note-dialog::backdrop {
+  background: rgba(9, 9, 11, 0.8);
+  backdrop-filter: blur(8px);
+}
+
+.dialog-card {
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.dialog-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.form-group-sm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.form-label-sm {
+  font-size: 0.825rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.form-input-sm {
+  padding: 0.55rem 0.85rem;
+  font-size: 0.9rem;
+}
+
+.form-textarea-modal {
+  resize: vertical;
+  min-height: 140px;
+  line-height: 1.5;
+  font-family: var(--font-sans);
+}
+
+.dialog-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-subtle);
+}
+</style>

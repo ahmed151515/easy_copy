@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /sessions/data
+
+Sitemap: https://easy-copy.pages.dev/sitemap.xml

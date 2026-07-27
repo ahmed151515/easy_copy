@@ -1,0 +1,2 @@
+- [x] remove secure from all over the project files
+- [x] update og-image path to public/og-image.png

@@ -18,9 +18,9 @@ No email, no account creation, no persistent identity — the session's name and
 ## Architecture
 
 ```
-Browser (Astro static site)
+Browser (Vue 3 + Vite SPA)
         │
-        │  fetch() with custom auth headers
+        │  fetch() via Supabase JS SDK with custom headers
         ▼
 Supabase Edge Functions (Deno)
         │
@@ -29,18 +29,42 @@ Supabase Edge Functions (Deno)
 Supabase Postgres + Storage
 ```
 
-The frontend is a static site with no server of its own — it talks directly to Supabase Edge Functions over HTTP. Those Edge Functions are the only thing allowed to read or write the database and storage; the browser never talks to Supabase directly with its own credentials. Row Level Security is enabled on every table with no client-facing policies, so even the public anon key has zero direct access — all access goes through the Edge Functions using the service-role key.
+The frontend is a single-page application (SPA) built with Vue 3 and Vite — it talks directly to Supabase Edge Functions over HTTP. Those Edge Functions are the only component allowed to read or write the database and storage; the browser never talks to Supabase directly with its own credentials. Row Level Security is enabled on every table with no client-facing policies, so even the public anon key has zero direct access — all access goes through the Edge Functions using the service-role key.
 
 A scheduled cleanup job periodically finds expired sessions and deletes them, independent of whether anyone is actively using the app.
 
 ## Tech stack
 
-- **Frontend**: [Astro](https://astro.build), deployed as a static site. Chosen for file-based routing and minimal JavaScript by default — pages use plain HTML/TypeScript with `<script>` tags rather than a component framework.
+- **Frontend**: [Vue 3](https://vuejs.org) + [Vite](https://vitejs.dev) SPA with [Vue Router](https://router.vuejs.org) for client-side routing.
 - **Backend**: [Supabase](https://supabase.com) — Postgres, Storage, and Edge Functions (Deno/TypeScript). Supabase Auth is deliberately not used; sessions have their own custom name/password logic instead of user accounts.
-- **Hosting**: [Cloudflare Pages](https://pages.cloudflare.com), serving the static Astro build.
+- **Hosting**: [Cloudflare Pages](https://pages.cloudflare.com) serving the static Vite build.
 - **Password hashing**: [bcrypt-ts](https://github.com/GameSquad/bcrypt-ts), a pure-TypeScript bcrypt implementation. Chosen over argon2 because argon2's native/WASM bindings aren't compatible with the Deno runtime Edge Functions run on.
 
 Why no accounts: the tool is meant for quick, disposable handoffs, not identity. Adding real auth would add friction (and a reason to log into something on an untrusted device) without adding value for this use case.
+
+## Component Tree & Architecture
+
+```
+App.vue
+ └── Layout.vue (Main Layout Shell, Header, Footer, ErrorDialog)
+      ├── Views (Vue Router)
+      │    ├── HomeView.vue (Landing page & feature introduction)
+      │    ├── SessionsHubView.vue (Selection screen to create or join)
+      │    ├── CreateSessionView.vue (Session creation form)
+      │    ├── JoinSessionView.vue (Session join form)
+      │    └── SessionDataView.vue (Active workspace for notes & files)
+      └── Components
+           ├── QuantumCanvas.vue (Interactive background animation)
+           ├── SessionBadge.vue (Active session indicator widget)
+           ├── FormInput.vue (Reusable form input with validation)
+           └── ErrorDialog.vue (Global error modal service component)
+```
+
+### Routing & Navigation Guards
+
+- **Vue Router**: Configured with `createWebHistory()`.
+- **Global `router.beforeEach` Guard**: Intercepts direct navigation to `/sessions/data`. If active session credentials (`session_name` and `session_pass`) are missing from `sessionStorage`, navigation is instantly blocked and redirected to `/sessions` before the view mounts.
+- **SEO & Meta Handling**: Uses custom composable (`useSeo`) with route meta fallback to dynamically update document title and robot tags per route.
 
 ## Data model
 

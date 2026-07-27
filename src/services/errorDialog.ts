@@ -55,16 +55,6 @@ export async function parseEdgeError(error: any): Promise<string> {
     }
   }
 
-  // Dev-only: structured console output for easy debugging
-  console.group(
-    "%c[EasyCopy] Edge Error",
-    "color: #ff6b6b; font-weight: bold;",
-  );
-  console.log("status  :", status ?? "unknown");
-  console.log("message :", userMessage);
-  if (rawBody) console.log("body    :", rawBody);
-  console.log("raw err :", error);
-  console.groupEnd();
 
   return userMessage;
 }
