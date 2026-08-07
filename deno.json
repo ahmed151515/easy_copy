@@ -1,0 +1,5 @@
+{
+  "imports": {
+    "@bradenmacdonald/s3-lite-client": "jsr:@bradenmacdonald/s3-lite-client@^0.9.6"
+  }
+}

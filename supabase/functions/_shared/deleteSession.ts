@@ -1,6 +1,6 @@
 import { type SupabaseContext } from "jsr:@supabase/server";
 import { logError } from "./logger.ts";
-
+import { storageClient } from "./storage.ts";
 export async function deleteSession(
     session_id: string,
     ctx: SupabaseContext,
@@ -12,7 +12,13 @@ export async function deleteSession(
             session_id: session_id,
             error_message: error.message,
         });
-        await logError(ctx, "deleteSession", "deleteSession", "Failed to delete session", error);
+        await logError(
+            ctx,
+            "deleteSession",
+            "deleteSession",
+            "Failed to delete session",
+            error,
+        );
         return error;
     }
 
@@ -33,10 +39,9 @@ async function _deleteSession(
     }
 
     if (filesData && filesData.length > 0) {
-        const { error: removeError } = await ctx.supabaseAdmin.storage
-            .from("files")
-            .remove(filesData.map((f) => f.path));
-
+        const { error: removeError } = await storageClient.removeFiles(
+            filesData.map((f) => f.path),
+        );
         if (removeError) {
             return removeError;
         }

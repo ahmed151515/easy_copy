@@ -3,7 +3,6 @@
     "@supabase/functions-js": "jsr:@supabase/functions-js@^2",
     "@supabase/server": "npm:@supabase/server@^1.4.0",
     "@supabase/supabase-js": "jsr:@supabase/supabase-js@^2.110.3",
-    "bcrypt-ts": "npm:bcrypt-ts@^9.0.1",
-    "hono": "npm:hono@^4.12.31"
+    "bcrypt-ts": "npm:bcrypt-ts@^9.0.1"
   }
 }

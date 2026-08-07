@@ -6,7 +6,6 @@ import { corsHeadersCustom } from "../_shared/cors.ts";
 import { deleteSession } from "../_shared/deleteSession.ts";
 import { logError } from "../_shared/logger.ts";
 import { jsonError, jsonSuccess } from "../_shared/response.ts";
-
 export default {
   fetch: withSupabase(
     { auth: "publishable", cors: corsHeadersCustom },
@@ -129,7 +128,13 @@ async function handleGet(
     .eq("session_id", session.id);
 
   if (notesError) {
-    await logError(ctx, "sessions", "handleGet", "DB notes query failed", notesError);
+    await logError(
+      ctx,
+      "sessions",
+      "handleGet",
+      "DB notes query failed",
+      notesError,
+    );
     return jsonError("Failed to fetch session notes.", 500);
   }
 
@@ -139,7 +144,13 @@ async function handleGet(
     .eq("session_id", session.id);
 
   if (filesError) {
-    await logError(ctx, "sessions", "handleGet", "DB files query failed", filesError);
+    await logError(
+      ctx,
+      "sessions",
+      "handleGet",
+      "DB files query failed",
+      filesError,
+    );
     return jsonError("Failed to fetch session files.", 500);
   }
 
@@ -157,10 +168,15 @@ async function handleDelete(
   const error = await deleteSession(session.id, ctx);
 
   if (error) {
-    await logError(ctx, "sessions", "handleDelete", "Delete session failed", error);
+    await logError(
+      ctx,
+      "sessions",
+      "handleDelete",
+      "Delete session failed",
+      error,
+    );
     return jsonError("Failed to delete session.", 500);
   }
 
   return new Response(null, { status: 204 });
 }
-

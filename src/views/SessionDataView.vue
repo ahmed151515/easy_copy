@@ -78,15 +78,32 @@
           <div class="pane-title-group">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
             <h2 id="files-pane-title">Shared Files</h2>
-            <span class="capacity-pill pill-emerald">{{ currentFiles.length }} / 3 (Max 5MB each)</span>
+            <span class="capacity-pill pill-emerald">{{ formatBytes(totalFilesSize) }} / 100 MB (Max 50MB each)</span>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" title="Upload a new file" :disabled="currentFiles.length >= 3 || isUploadingFile" @click="triggerFileInput">
+          <button type="button" class="btn btn-primary btn-sm" title="Upload a new file" :disabled="totalFilesSize >= 100 * 1024 * 1024 || isUploadingFile" @click="triggerFileInput">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
             <span>{{ isUploadingFile ? 'Uploading...' : '+ Upload File' }}</span>
           </button>
         </div>
 
         <input type="file" ref="fileInputRef" class="sr-only" @change="onFileSelected" />
+
+        <!-- Upload Progress -->
+        <div v-if="isUploadingFile" class="upload-progress" aria-live="polite">
+          <div class="upload-file-info">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2" aria-hidden="true"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+            <div class="upload-file-details">
+              <span class="upload-file-name">{{ uploadingFileName }}</span>
+              <span class="upload-file-size">{{ formatBytes(uploadingFileSize) }}</span>
+            </div>
+          </div>
+          <div class="upload-percentage-row">
+            <div class="upload-progress-track">
+              <div class="upload-progress-fill" :style="{ width: `${uploadProgress}%` }"></div>
+            </div>
+            <span class="upload-progress-label">{{ uploadProgress }}%</span>
+          </div>
+        </div>
 
         <!-- Files List -->
         <div class="items-list">
@@ -219,7 +236,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import SessionBadge from '../components/SessionBadge.vue';
 import { sessionService, noteService, fileService } from '../services';
@@ -247,11 +264,18 @@ const currentNotes = ref<any[]>([]);
 const currentFiles = ref<any[]>([]);
 const formattedTimeRemaining = ref('00:00');
 
+const totalFilesSize = computed(() =>
+  currentFiles.value.reduce((sum, file) => sum + (file.size || 0), 0)
+);
+
 let timerInterval: any = null;
 
 // File Upload / Download States
 const fileInputRef = ref<HTMLInputElement | null>(null);
 const isUploadingFile = ref(false);
+const uploadProgress = ref(0);
+const uploadingFileName = ref('');
+const uploadingFileSize = ref(0);
 const downloadingFileId = ref<string | null>(null);
 
 // Modal Dialog Refs
@@ -604,20 +628,25 @@ function onFileSelected(event: Event) {
 }
 
 async function uploadFile(file: File) {
-  if (currentFiles.value.length >= 3) {
-    showError('You have reached the maximum limit of 3 files for this session.');
+  if (file.size > 50 * 1024 * 1024) {
+    showError('File size exceeds the 50MB limit.');
     return;
   }
 
-  if (file.size > 5 * 1024 * 1024) {
-    showError('File size exceeds the 5MB limit.');
+  if (totalFilesSize.value + file.size > 100 * 1024 * 1024) {
+    showError('Session file storage limit (100MB) exceeded.');
     return;
   }
 
   isUploadingFile.value = true;
+  uploadProgress.value = 0;
+  uploadingFileName.value = file.name;
+  uploadingFileSize.value = file.size;
 
   try {
-    const { data, error } = await fileService.post(file);
+    const { data, error } = await fileService.post(file, (pct) => {
+      uploadProgress.value = pct;
+    });
     if (error) {
       let errorMsg = 'Failed to upload file.';
       if (typeof error === 'object' && error !== null && 'message' in error) {
@@ -645,6 +674,9 @@ async function uploadFile(file: File) {
     showError('Error uploading file.');
   } finally {
     isUploadingFile.value = false;
+    uploadProgress.value = 0;
+    uploadingFileName.value = '';
+    uploadingFileSize.value = 0;
   }
 }
 
@@ -835,6 +867,72 @@ function formatDate(isoString: string): string {
   flex: 1;
   display: flex;
   flex-direction: column;
+}
+
+.upload-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-raised, rgba(255, 255, 255, 0.02));
+}
+
+.upload-file-info {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.upload-file-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.upload-file-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upload-file-size {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.upload-percentage-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.upload-progress-track {
+  flex: 1;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--accent-emerald-glow);
+  overflow: hidden;
+}
+
+.upload-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--accent-emerald);
+  transition: width 0.15s ease;
+}
+
+.upload-progress-label {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--accent-emerald);
+  white-space: nowrap;
 }
 
 .empty-state {

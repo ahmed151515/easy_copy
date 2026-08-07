@@ -6,7 +6,8 @@ When starting the dev server, use background mode:
 astro dev --background
 ```
 
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
+Manage the background server with `astro dev stop`, `astro dev status`, and
+`astro dev logs`.
 
 ## Documentation
 
@@ -20,3 +21,9 @@ Consult these guides before working on related tasks:
 - [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
 - [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
 - [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
+
+# rules must follow
+
+- never edit the supabase edge functions
+- dont do any change without my apporve if you want must say why and what is
+  change

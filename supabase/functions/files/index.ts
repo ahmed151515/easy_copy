@@ -4,9 +4,10 @@ import { checkSessionAuth } from "../_shared/auth.ts";
 import { corsHeadersCustom } from "../_shared/cors.ts";
 import { logError } from "../_shared/logger.ts";
 import { jsonError, jsonSuccess } from "../_shared/response.ts";
+import { storageClient } from "../_shared/storage.ts";
 
-const LIMIT_FILES = 3;
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+const LIMIT_FILES_SIZE = 100 * 1024 * 1024;
+const MAX_FILE_SIZE = 50 * 1024 * 1024;
 
 export default {
   fetch: withSupabase(
@@ -44,7 +45,7 @@ async function handleGet(req: Request, ctx: SupabaseContext, session: any) {
 
   const { data, error } = await ctx.supabaseAdmin
     .from("files")
-    .select("path")
+    .select("path,name")
     .eq("id", id)
     .eq("session_id", session.id)
     .maybeSingle();
@@ -64,81 +65,91 @@ async function handleGet(req: Request, ctx: SupabaseContext, session: any) {
     return jsonError("File not found.", 404);
   }
 
-  const { data: signedData, error: signedError } = await ctx.supabaseAdmin
-    .storage
-    .from("files")
-    .createSignedUrl(data.path, 60);
+  const { url: fileUrl, error: storageError } = await storageClient
+    .getDownloadPresignedUrl(
+      data.path,
+      session.end_at,
+      data.name,
+    );
 
-  if (signedError || !signedData?.signedUrl) {
+  if (storageError) {
     await logError(
       ctx,
       "files",
       "handleGet",
       "Storage signed URL failed",
-      signedError ?? new Error("signedUrl missing"),
+      storageError,
     );
     return jsonError("Failed to generate file URL.", 500);
   }
 
-  return jsonSuccess({ fileUrl: signedData.signedUrl }, 200);
+  return jsonSuccess({ fileUrl: fileUrl }, 200);
 }
-
+interface PostReqPayload {
+  name: string;
+  size: number;
+}
 async function handleCreate(
   req: Request,
   ctx: SupabaseContext,
   session: any,
 ): Promise<Response> {
-  let form: FormData;
+  let body: PostReqPayload;
   try {
-    form = await req.formData();
+    body = await req.json();
   } catch {
-    return jsonError("Invalid form data payload.", 400);
+    return jsonError("Invalid JSON body.", 400);
+  }
+  const { name, size } = body;
+
+  if (!name || typeof size !== "number" || size <= 0) {
+    return jsonError("Name and size are required.", 400);
   }
 
-  const file = form.get("file");
-
-  if (!(file instanceof File)) {
-    return jsonError("File is required.", 400);
+  if (size > MAX_FILE_SIZE) {
+    return jsonError(
+      `File must be less than ${(MAX_FILE_SIZE / (1024 * 1024))} MB.`,
+      400,
+    );
   }
 
-  if (file.size > MAX_FILE_SIZE) {
-    return jsonError("File must be less than 5 MB.", 400);
-  }
-
-  const { count, error: countError } = await ctx.supabaseAdmin
+  const { data: sizeSum, error: sizeSumError } = await ctx.supabaseAdmin
     .from("files")
-    .select("*", {
-      count: "exact",
-      head: true,
-    })
-    .eq("session_id", session.id);
+    .select("size.sum()")
+    .eq("session_id", session.id)
+    .single();
 
-  if (countError) {
+  if (sizeSumError) {
     await logError(
       ctx,
       "files",
       "handleCreate",
-      "DB count files failed",
-      countError,
+      "DB sum  files failed",
+      sizeSumError,
     );
     return jsonError("Failed to check file limit.", 500);
   }
+  const currentTotal = sizeSum?.sum ?? 0;
 
-  if ((count ?? 0) >= LIMIT_FILES) {
-    return jsonError(`You reached the limit of ${LIMIT_FILES} files.`, 400);
+  if (currentTotal + size > LIMIT_FILES_SIZE) {
+    return jsonError(
+      `You reached the limit of ${(LIMIT_FILES_SIZE / (1024 * 1024))} MB.`,
+      400,
+    );
   }
 
   const id = crypto.randomUUID();
 
-  const extension = file.name.includes(".")
-    ? file.name.substring(file.name.lastIndexOf("."))
+  const extension = name.includes(".")
+    ? name.substring(name.lastIndexOf("."))
     : "";
 
   const path = `${id}${extension}`;
 
-  const { error: storageError } = await ctx.supabaseAdmin.storage
-    .from("files")
-    .upload(path, file);
+  const { error: storageError, url, token } = await storageClient
+    .getUploadPresignedUrl(
+      path,
+    );
 
   if (storageError) {
     await logError(
@@ -155,8 +166,8 @@ async function handleCreate(
     .from("files")
     .insert({
       id,
-      name: file.name,
-      size: file.size,
+      name,
+      size,
       session_id: session.id,
       path,
     });
@@ -169,20 +180,20 @@ async function handleCreate(
       "DB insert file metadata failed",
       dbError,
     );
-    await ctx.supabaseAdmin.storage
-      .from("files")
-      .remove([path]);
-
+    await storageClient.removeFiles([path]);
     return jsonError("Failed to save file metadata.", 500);
   }
 
   return jsonSuccess(
     {
       id,
-      name: file.name,
-      size: file.size,
+      name,
+      size,
+      url,
+      token,
+      path,
     },
-    201,
+    200,
   );
 }
 
@@ -229,9 +240,9 @@ async function handleDelete(
     return jsonError("File not found.", 404);
   }
 
-  const { error: removeError } = await ctx.supabaseAdmin.storage
-    .from("files")
-    .remove([filePath.path]);
+  const { error: removeError } = await storageClient.removeFiles([
+    filePath.path,
+  ]);
 
   if (removeError) {
     await logError(
