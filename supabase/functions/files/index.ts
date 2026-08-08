@@ -68,7 +68,7 @@ async function handleGet(req: Request, ctx: SupabaseContext, session: any) {
   const { url: fileUrl, error: storageError } = await storageClient
     .getDownloadPresignedUrl(
       data.path,
-      session.end_at,
+      new Date(session.end_at),
       data.name,
     );
 

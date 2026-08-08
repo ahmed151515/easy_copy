@@ -20,10 +20,10 @@ function uploadViaXhr(
     return new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
         xhr.open("PUT", url);
-        xhr.setRequestHeader(
-            "Content-Type",
-            file.type || "application/octet-stream",
-        );
+        // xhr.setRequestHeader(
+        //     "Content-Type",
+        //     file.type || "application/octet-stream",
+        // );
         if (onProgress && xhr.upload) {
             xhr.upload.onprogress = (e) => {
                 if (e.lengthComputable) {
@@ -77,9 +77,12 @@ export class FileService {
     }
 
     async get(file_id: string) {
-        return await supabase.functions.invoke(`files?id=${encodeURIComponent(file_id)}&t=${Date.now()}`, {
-            method: "GET",
-            headers: getHeaders(),
-        });
+        return await supabase.functions.invoke(
+            `files?id=${encodeURIComponent(file_id)}&t=${Date.now()}`,
+            {
+                method: "GET",
+                headers: getHeaders(),
+            },
+        );
     }
 }

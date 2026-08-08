@@ -85,7 +85,7 @@ class StorageClient {
         return { url: data.signedUrl, token: data.token };
     }
 
-    dateToSeconds(date: Date) {
+    private dateToSeconds(date: Date) {
         const now = new Date();
 
         const diff = date.getTime() - now.getTime();

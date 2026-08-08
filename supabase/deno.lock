@@ -2,6 +2,7 @@
   "version": "5",
   "specifiers": {
     "jsr:@supabase/functions-js@2": "2.110.3",
+    "jsr:@supabase/supabase-js@*": "2.110.3",
     "jsr:@supabase/supabase-js@2": "2.110.3",
     "jsr:@supabase/supabase-js@^2.110.3": "2.110.3",
     "npm:@supabase/auth-js@2.110.3": "2.110.3",
