@@ -1,7 +1,7 @@
 ---
 version: 1
 slug: "src-pages-sessions-index-astro"
-primary_target: "src/pages/sessions/index.astro"
+primary_target: "src/views/SessionsHubView.vue"
 related_targets: []
 ---
 
@@ -36,7 +36,7 @@ related_targets: []
 ## 6. Interaction and Layout
 - **Page Header**: Title ("Session Gateway"), subtitle ("Create a new temporary workspace or enter credentials to join an existing session.").
 - **Resume Banner (Conditional)**: Emerald glow border, active timer badge, "Resume Session" CTA.
-- **Card 1 (Create Session)**: Cyan icon, "Create New Session", key facts (15/30/60m limit, auto-purge, 5MB file cap), primary CTA button.
+- **Card 1 (Create Session)**: Cyan icon, "Create New Session", key facts (15/30/60m limit, auto-purge, 100 MB of files (50 MB per file)), primary CTA button.
 - **Card 2 (Join Session)**: Emerald icon, "Join Existing Session", key facts (Name + Password, instant access, read/write notes & files), secondary CTA button.
 
 ## 7. Constraints & Open Decisions

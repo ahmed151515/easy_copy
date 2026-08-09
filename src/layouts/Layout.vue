@@ -117,7 +117,7 @@ function handleLogout() {
   height: 72px;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--bg-glass);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(8px);
   position: sticky;
   top: 0;
   z-index: 100;
@@ -129,6 +129,25 @@ function handleLogout() {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+@media (max-width: 400px) {
+  .site-header {
+    height: auto;
+  }
+
+  .header-container {
+    justify-content: center;
+    padding: 0.35rem 1rem;
+  }
+
+.header-nav,
+  .nav-unauth-actions {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
 }
 
 .brand-logo {

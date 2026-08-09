@@ -1,7 +1,7 @@
 ---
 version: 1
 slug: "src-pages-session-data-astro"
-primary_target: "src/pages/session/data.astro"
+primary_target: "src/views/SessionDataView.vue"
 related_targets: []
 ---
 

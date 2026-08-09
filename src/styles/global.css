@@ -4,16 +4,6 @@
   inherits: false;
 }
 
-@view-transition {
-  navigation: auto;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.3s;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
 :root {
   /* Color System */
   --bg-root: #09090b;
@@ -180,8 +170,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 
 .btn-danger {
   background-color: var(--accent-rose-glow);
-  color: var(--accent-rose);
-  border-color: rgba(239, 68, 68, 0.3);
+  color: var(--accent-rose-light);
+  border-color: rgba(239, 68, 68, 0.35);
 }
 
 .btn-danger:hover {
@@ -304,12 +294,21 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   .pulse-dot {
     animation: none !important;
   }
+  .tactical-border-container::before,
+  .laser-corners::after {
+    animation: none !important;
+  }
   .btn,
   .feature-card,
   .password-toggle-btn,
   .dialog-close-btn,
   .form-input,
-  .form-textarea {
+  .form-textarea,
+  .pathway-card,
+  .duration-card,
+  .preview-card,
+  .upload-progress-fill,
+  .hero-preview {
     transition-duration: 0.01ms !important;
     transform: none !important;
   }
@@ -388,7 +387,7 @@ dialog#error-dialog::backdrop {
 .form-textarea {
   width: 100%;
   background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(6px);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 0.75rem 1rem;
@@ -420,6 +419,12 @@ dialog#error-dialog::backdrop {
 .field-help {
   font-size: 0.78rem;
   color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.field-error {
+  font-size: 0.78rem;
+  color: var(--accent-rose-light);
   line-height: 1.4;
 }
 

@@ -15,6 +15,8 @@
         :maxlength="maxlength"
         :required="required"
         :autocomplete="autocomplete"
+        :aria-invalid="error ? 'true' : undefined"
+        :aria-describedby="ariaDescribedBy"
         :value="modelValue"
         @input="onInput"
       />
@@ -40,7 +42,8 @@
         </span>
       </button>
     </div>
-    <span v-if="helpText" class="field-help">{{ helpText }}</span>
+    <span v-if="helpText" class="field-help" :id="helpTextId">{{ helpText }}</span>
+    <span v-if="error" class="field-error" :id="errorId" role="alert">{{ error }}</span>
   </div>
 </template>
 
@@ -58,6 +61,7 @@ const props = withDefaults(
     minlength?: number;
     maxlength?: number;
     helpText?: string;
+    error?: string;
     modelValue?: string;
     autocomplete?: string;
   }>(),
@@ -69,6 +73,12 @@ const props = withDefaults(
     autocomplete: 'off',
   }
 );
+
+const helpTextId = props.helpText ? `${props.id}-help` : undefined;
+const errorId = props.error ? `${props.id}-error` : undefined;
+const ariaDescribedBy = [props.helpText ? helpTextId : undefined, props.error ? errorId : undefined]
+  .filter(Boolean)
+  .join(' ') || undefined;
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void;

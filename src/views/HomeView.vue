@@ -206,9 +206,9 @@
 
           <div class="limits-grid">
             <div class="limit-stat">
-              <span class="stat-number">3</span>
-              <span class="stat-label">Files per session</span>
-              <span class="stat-sub">Up to 5MB per file</span>
+              <span class="stat-number">100MB</span>
+              <span class="stat-label">Storage per session</span>
+              <span class="stat-sub">Up to 50MB per file</span>
             </div>
             <div class="limit-divider"></div>
             <div class="limit-stat">
@@ -304,10 +304,7 @@ useSeo({
 }
 
 .text-gradient {
-  color: #67e8f9;
-  background: linear-gradient(135deg, #67e8f9 0%, #22d3ee 55%, #06b6d4 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--accent-cyan);
 }
 
 .hero-subtitle {
@@ -374,7 +371,7 @@ useSeo({
 
 .preview-card {
   background: var(--bg-glass);
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(8px);
   border: 1px solid var(--border-hover);
   border-radius: var(--radius-lg);
   padding: 1.5rem;

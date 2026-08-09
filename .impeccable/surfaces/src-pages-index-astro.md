@@ -1,7 +1,7 @@
 ---
 version: 1
 slug: "src-pages-index-astro"
-primary_target: "src/pages/index.astro"
+primary_target: "src/views/HomeView.vue"
 related_targets: []
 ---
 
@@ -13,7 +13,7 @@ related_targets: []
 
 ## 2. Outcome and Proof
 - **Primary Action**: Clear dual call-to-action hero: "Create New Session" (primary button) & "Join Session" (secondary high-contrast button).
-- **Proof & Evidence**: 3-step visual feature flow showing zero-login handoff, live auto-expunge guarantee, and file/note capacity limits (3 files, 5MB each, 5 notes).
+- **Proof & Evidence**: 3-step visual feature flow showing zero-login handoff, live auto-expunge guarantee, and file/note capacity limits (100 MB of files (50 MB per file), 5 notes).
 
 ## 3. Selected Direction
 - **Visual Authority**: *Tactical & Ephemeral Modern Utility* (Dark zinc `#09090b` ground, electric cyan `#06b6d4` & emerald `#10b981` status accents, glassmorphism card containers).

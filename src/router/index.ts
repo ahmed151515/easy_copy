@@ -3,7 +3,6 @@ import HomeView from "../views/HomeView.vue";
 import SessionsHubView from "../views/SessionsHubView.vue";
 import CreateSessionView from "../views/CreateSessionView.vue";
 import JoinSessionView from "../views/JoinSessionView.vue";
-import SessionDataView from "../views/SessionDataView.vue";
 
 declare module "vue-router" {
   interface RouteMeta {
@@ -57,7 +56,7 @@ const routes = [
   {
     path: "/sessions/data",
     name: "SessionData",
-    component: SessionDataView,
+    component: () => import("../views/SessionDataView.vue"),
     meta: {
       title: "Session — Easy Copy",
       description: "Your active Easy Copy session.",

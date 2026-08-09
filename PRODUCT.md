@@ -26,8 +26,8 @@ Modern desktop and mobile web browsers across trusted personal devices and untru
 
 - **Session Lifespan**: Ephemeral sessions lasting 15, 30, or 60 minutes.
 - **Session Auth**: Password minimum 5 characters, session name 1–50 characters. Hashed with bcrypt on backend (`X-Session-Name`, `X-Session-Password` headers).
-- **Resource Limits**: Max 3 files per session (5MB per file limit), max 5 notes per session.
-- **Architecture**: Astro static site frontend hosted on Cloudflare Pages, communicating directly via Edge Functions to Supabase Postgres & Storage.
+- **Resource Limits**: Max 100 MB of files per session (50 MB per file limit), max 5 notes per session.
+- **Architecture**: Vue 3 + Vite SPA frontend, communicating directly via Supabase Edge Functions to Supabase Postgres & Storage.
 - **Security & Privacy**: RLS enabled with service-role bypass in Edge Functions; automatic cleanup job purges expired storage and database records.
 
 ## Brand Commitments

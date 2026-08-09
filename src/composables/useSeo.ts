@@ -181,7 +181,7 @@ export const homeFaqSchema: Record<string, unknown> = {
       name: 'What are the file and note limits?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Each session can hold up to 3 files (5 MB each) and up to 5 text notes.',
+        text: 'Each session can hold up to 100 MB of files (50 MB each) and up to 5 text notes.',
       },
     },
     {

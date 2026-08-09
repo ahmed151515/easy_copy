@@ -29,6 +29,7 @@
           :maxlength="50"
           :required="true"
           helpText="Pick a unique name (1–50 characters) to share with your target device."
+          :error="nameError"
           v-model="sessionName"
         />
 
@@ -42,6 +43,7 @@
           :minlength="5"
           :required="true"
           helpText="Used alongside the name to access data from another device."
+          :error="passwordError"
           v-model="sessionPassword"
         />
 
@@ -110,7 +112,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import FormInput from '../components/FormInput.vue';
 import SessionBadge from '../components/SessionBadge.vue';
@@ -139,18 +141,28 @@ const sessionName = ref('');
 const sessionPassword = ref('');
 const duration = ref<SessionDuration>('30m');
 const isLoading = ref(false);
+const nameError = ref('');
+const passwordError = ref('');
+
+watch(sessionName, () => { nameError.value = ''; });
+watch(sessionPassword, () => { passwordError.value = ''; });
 
 async function handleSubmit() {
   const name = sessionName.value.trim();
   const password = sessionPassword.value;
 
+  nameError.value = '';
+  passwordError.value = '';
+
   if (!name || name.length < 1 || name.length > 50) {
-    showError('Session name must be between 1 and 50 characters.');
-    return;
+    nameError.value = 'Session name must be between 1 and 50 characters.';
   }
 
   if (!password || password.length < 5) {
-    showError('Password must be at least 5 characters long.');
+    passwordError.value = 'Password must be at least 5 characters long.';
+  }
+
+  if (nameError.value || passwordError.value) {
     return;
   }
 
@@ -195,6 +207,9 @@ async function handleSubmit() {
   color: var(--text-secondary);
   transition: color 0.15s ease;
   width: fit-content;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  margin-left: -0.5rem;
 }
 
 .back-link:hover {
@@ -272,6 +287,13 @@ async function handleSubmit() {
 
 .duration-card:hover {
   border-color: var(--border-hover);
+}
+
+.duration-card:focus-within {
+  border-color: var(--accent-cyan);
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+  box-shadow: 0 0 12px var(--accent-cyan-glow);
 }
 
 .duration-card.selected {

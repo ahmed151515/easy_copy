@@ -1,7 +1,7 @@
 ---
 version: 1
 slug: "src-pages-sessions-join-astro"
-primary_target: "src/pages/sessions/join.astro"
+primary_target: "src/views/JoinSessionView.vue"
 related_targets: []
 ---
 

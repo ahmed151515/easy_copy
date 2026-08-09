@@ -9,7 +9,7 @@
 
       <div class="session-timer-box">
         <span class="timer-label">SESSION EXPIRES IN</span>
-        <div class="timer-digits">{{ formattedTimeRemaining }}</div>
+        <div :class="['timer-digits', isLowTime ? 'timer-digits--low' : '']">{{ formattedTimeRemaining }}</div>
       </div>
 
       <div class="header-actions">
@@ -23,20 +23,44 @@
       </div>
     </header>
 
+    <!-- Low Time Warning -->
+    <div v-if="isLowTime && !isExpired" class="low-time-banner" role="status" aria-live="polite">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-amber)" stroke-width="2" aria-hidden="true"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+      <span><strong>Last chance:</strong> copy or download anything you need — this session auto-purges when the timer ends.</span>
+    </div>
+
+    <!-- Session Expired (Purge Confirmation) -->
+    <div v-if="isExpired" class="expired-state" role="status">
+      <div class="expired-card tactical-border-container">
+        <SessionBadge variant="emerald">SESSION PURGED</SessionBadge>
+        <h2 class="expired-title">Everything has been purged. Nothing remains.</h2>
+        <p class="expired-desc">
+          The session expired on schedule. All files, notes, and database records were permanently deleted.
+          Easy Copy stores no account, no history, and no trace of this transfer.
+        </p>
+        <div class="expired-actions">
+          <router-link to="/sessions" class="btn btn-primary btn-lg">Back to Transfer Hub</router-link>
+        </div>
+      </div>
+    </div>
+
     <!-- Main Workspace Grid -->
-    <div class="workspace-grid">
+    <div v-else class="workspace-grid">
       <!-- LEFT COLUMN: NOTES MANAGEMENT -->
       <section class="workspace-pane tactical-border-container" aria-labelledby="notes-pane-title">
         <div class="pane-header">
           <div class="pane-title-group">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
             <h2 id="notes-pane-title">Text Notes</h2>
-            <span class="capacity-pill">{{ currentNotes.length }} / 5</span>
+            <span class="capacity-pill">{{ currentNotes.length }} of 5 used</span>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" title="Create a new note (Ctrl+N / Cmd+N)" :disabled="currentNotes.length >= 5" @click="openCreateNoteModal">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-            <span>+ Add Note</span>
-          </button>
+          <div class="pane-actions">
+            <button type="button" class="btn btn-primary btn-sm" :title="currentNotes.length >= 5 ? '5-note limit reached — delete a note to add more' : 'Create a new note'" :disabled="currentNotes.length >= 5" @click="openCreateNoteModal">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span>+ Add Note</span>
+            </button>
+            <span v-if="currentNotes.length >= 5" class="limit-hint">5-note limit reached</span>
+          </div>
         </div>
 
         <!-- Notes List -->
@@ -78,18 +102,21 @@
           <div class="pane-title-group">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
             <h2 id="files-pane-title">Shared Files</h2>
-            <span class="capacity-pill pill-emerald">{{ formatBytes(totalFilesSize) }} / 100 MB (Max 50MB each)</span>
+            <span class="capacity-pill pill-emerald">{{ formatBytes(totalFilesSize) }} of 100 MB used</span>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" title="Upload a new file" :disabled="totalFilesSize >= 100 * 1024 * 1024 || isUploadingFile" @click="triggerFileInput">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-            <span>{{ isUploadingFile ? 'Uploading...' : '+ Upload File' }}</span>
-          </button>
+          <div class="pane-actions">
+            <button type="button" class="btn btn-primary btn-sm" :title="totalFilesSize >= 100 * 1024 * 1024 ? '100 MB storage limit reached — delete a file to upload more' : 'Upload a new file'" :disabled="totalFilesSize >= 100 * 1024 * 1024 || isUploadingFile" @click="triggerFileInput">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              <span>{{ isUploadingFile ? 'Uploading...' : '+ Upload File' }}</span>
+            </button>
+            <span v-if="totalFilesSize >= 100 * 1024 * 1024" class="limit-hint">100 MB limit reached</span>
+          </div>
         </div>
 
         <input type="file" ref="fileInputRef" class="sr-only" @change="onFileSelected" />
 
         <!-- Upload Progress -->
-        <div v-if="isUploadingFile" class="upload-progress" aria-live="polite">
+        <div v-if="isUploadingFile" class="upload-progress" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="uploadProgress">
           <div class="upload-file-info">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2" aria-hidden="true"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
             <div class="upload-file-details">
@@ -99,7 +126,7 @@
           </div>
           <div class="upload-percentage-row">
             <div class="upload-progress-track">
-              <div class="upload-progress-fill" :style="{ width: `${uploadProgress}%` }"></div>
+              <div class="upload-progress-fill" :style="{ transform: `scaleX(${uploadProgress / 100})` }"></div>
             </div>
             <span class="upload-progress-label">{{ uploadProgress }}%</span>
           </div>
@@ -152,10 +179,10 @@
     </div>
 
     <!-- Unified Note Composer & Editor Modal Dialog -->
-    <dialog ref="noteModalRef" class="note-dialog" @click="onModalBackdropClick($event, noteModalRef)">
+    <dialog ref="noteModalRef" class="note-dialog" aria-labelledby="note-dialog-title" @click="onModalBackdropClick($event, noteModalRef)">
       <div class="dialog-card">
         <div class="dialog-header">
-          <h3 class="dialog-title">{{ modalMode === 'create' ? 'Create New Note' : 'View / Edit Note' }}</h3>
+          <h3 id="note-dialog-title" class="dialog-title">{{ modalMode === 'create' ? 'Create New Note' : 'View / Edit Note' }}</h3>
           <button type="button" class="dialog-close-btn" aria-label="Close note dialog" @click="closeNoteModal">&times;</button>
         </div>
 
@@ -215,13 +242,13 @@
     </dialog>
 
     <!-- Custom Confirm Dialog -->
-    <dialog ref="confirmDialogRef" class="note-dialog" @click="onModalBackdropClick($event, confirmDialogRef)">
+    <dialog ref="confirmDialogRef" class="note-dialog" aria-labelledby="confirm-dialog-title" @click="onModalBackdropClick($event, confirmDialogRef)" @cancel="handleConfirmCancelled">
       <div class="dialog-card" style="max-width: 440px; margin: auto;">
         <div class="dialog-header" style="display: flex; align-items: center; gap: 0.75rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.75rem; margin-bottom: 1rem;">
           <div style="width: 36px; height: 36px; border-radius: var(--radius-md); background: var(--accent-amber-glow); border: 1px solid rgba(245, 158, 11, 0.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-amber)" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
           </div>
-          <h3 class="dialog-title" style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin: 0;">{{ confirmTitle }}</h3>
+          <h3 id="confirm-dialog-title" class="dialog-title" style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin: 0;">{{ confirmTitle }}</h3>
         </div>
         <div class="modal-body" style="margin-bottom: 1.5rem; font-size: 0.95rem; line-height: 1.5; color: var(--text-secondary);">
           {{ confirmMessage }}
@@ -263,6 +290,8 @@ const currentSessionName = ref(sessionName || '');
 const currentNotes = ref<any[]>([]);
 const currentFiles = ref<any[]>([]);
 const formattedTimeRemaining = ref('00:00');
+const isLowTime = ref(false);
+const isExpired = ref(false);
 
 const totalFilesSize = computed(() =>
   currentFiles.value.reduce((sum, file) => sum + (file.size || 0), 0)
@@ -319,6 +348,10 @@ function handleConfirmResponse(response: boolean) {
   }
 }
 
+function handleConfirmCancelled() {
+  handleConfirmResponse(false);
+}
+
 function onModalBackdropClick(event: MouseEvent, dialogEl: HTMLDialogElement | null) {
   if (dialogEl && event.target === dialogEl) {
     if (dialogEl === confirmDialogRef.value) {
@@ -332,31 +365,13 @@ function onModalBackdropClick(event: MouseEvent, dialogEl: HTMLDialogElement | n
 // Lifecycle Hooks
 onMounted(() => {
   loadWorkspaceData();
-  document.addEventListener('keydown', handleGlobalKeydown);
 });
 
 onUnmounted(() => {
   if (timerInterval) clearInterval(timerInterval);
-  document.removeEventListener('keydown', handleGlobalKeydown);
 });
 
-function handleGlobalKeydown(e: KeyboardEvent) {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') {
-    const activeEl = document.activeElement;
-    const isEditing = activeEl && (
-      activeEl.tagName === 'INPUT' ||
-      activeEl.tagName === 'TEXTAREA' ||
-      activeEl.getAttribute('contenteditable') === 'true'
-    );
 
-    if (!isEditing) {
-      e.preventDefault();
-      if (currentNotes.value.length < 5) {
-        openCreateNoteModal();
-      }
-    }
-  }
-}
 
 // Load Session Data
 async function loadWorkspaceData() {
@@ -397,15 +412,16 @@ function startCountdownTimer(endAtIso: string) {
 
     if (diff <= 0) {
       formattedTimeRemaining.value = '00:00';
+      isLowTime.value = false;
+      isExpired.value = true;
       clearInterval(timerInterval);
-      showError('Session has expired. All data has been purged.');
       sessionService.removeCredentials();
-      setTimeout(() => { router.push('/sessions'); }, 2500);
       return;
     }
 
     const minutes = Math.floor(diff / (1000 * 60));
     const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+    isLowTime.value = minutes <= 5;
     formattedTimeRemaining.value = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
   }
 
@@ -799,6 +815,64 @@ function formatDate(isoString: string): string {
   font-size: 2rem;
   font-weight: 800;
   color: var(--accent-cyan);
+  transition: color 0.4s ease;
+}
+
+.timer-digits--low {
+  color: var(--accent-amber);
+}
+
+.low-time-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  background: var(--accent-amber-glow);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: var(--radius-md);
+  padding: 0.8rem 1rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.low-time-banner strong {
+  color: var(--accent-amber);
+}
+
+.expired-state {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 0;
+}
+
+.expired-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 3rem 2rem;
+  max-width: 560px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+}
+
+.expired-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.expired-desc {
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.expired-actions {
+  margin-top: 0.75rem;
 }
 
 .header-actions {
@@ -847,6 +921,18 @@ function formatDate(isoString: string): string {
 .pane-title-group h2 {
   font-size: 1.2rem;
   font-weight: 700;
+}
+
+.pane-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
+}
+
+.limit-hint {
+  font-size: 0.72rem;
+  color: var(--text-muted);
 }
 
 .capacity-pill {
@@ -925,7 +1011,9 @@ function formatDate(isoString: string): string {
   height: 100%;
   border-radius: var(--radius-full);
   background: var(--accent-emerald);
-  transition: width 0.15s ease;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.15s ease;
 }
 
 .upload-progress-label {
@@ -1003,14 +1091,14 @@ function formatDate(isoString: string): string {
 }
 
 .btn-xs {
-  min-height: 32px;
-  padding: 0.25rem 0.6rem;
+  min-height: 40px;
+  padding: 0.3rem 0.75rem;
   font-size: 0.75rem;
 }
 
 .btn-danger-subtle {
   background: var(--accent-rose-glow);
-  color: var(--accent-rose);
+  color: var(--accent-rose-light);
   border: 1px solid rgba(239, 68, 68, 0.25);
 }
 

@@ -1,7 +1,7 @@
 ---
 version: 1
 slug: "src-pages-sessions-create-astro"
-primary_target: "src/pages/sessions/create.astro"
+primary_target: "src/views/CreateSessionView.vue"
 related_targets: []
 ---
 

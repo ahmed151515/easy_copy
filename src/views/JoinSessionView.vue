@@ -28,6 +28,7 @@
           :minlength="1"
           :maxlength="50"
           :required="true"
+          :error="nameError"
           v-model="sessionName"
         />
 
@@ -39,6 +40,7 @@
           label="Password"
           placeholder="Enter session password"
           :required="true"
+          :error="passwordError"
           v-model="sessionPassword"
         />
 
@@ -68,7 +70,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, watch, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import FormInput from '../components/FormInput.vue';
 import SessionBadge from '../components/SessionBadge.vue';
@@ -95,6 +97,11 @@ const router = useRouter();
 const sessionName = ref('');
 const sessionPassword = ref('');
 const isLoading = ref(false);
+const nameError = ref('');
+const passwordError = ref('');
+
+watch(sessionName, () => { nameError.value = ''; });
+watch(sessionPassword, () => { passwordError.value = ''; });
 
 onMounted(() => {
   const { session_name: existingName, session_pass: existingPass } = sessionService.getCredentials();
@@ -106,13 +113,20 @@ async function handleSubmit() {
   const name = sessionName.value.trim();
   const password = sessionPassword.value;
 
+  nameError.value = '';
+  passwordError.value = '';
+
   if (!name) {
-    showError('Please enter a session name.');
-    return;
+    nameError.value = 'Please enter a session name.';
   }
 
   if (!password) {
-    showError('Please enter the session password.');
+    passwordError.value = 'Please enter the session password.';
+  } else if (password.length < 5) {
+    passwordError.value = 'Password must be at least 5 characters long.';
+  }
+
+  if (nameError.value || passwordError.value) {
     return;
   }
 
@@ -158,6 +172,9 @@ async function handleSubmit() {
   color: var(--text-secondary);
   transition: color 0.15s ease;
   width: fit-content;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  margin-left: -0.5rem;
 }
 
 .back-link:hover {

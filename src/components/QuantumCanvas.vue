@@ -43,24 +43,29 @@ onMounted(() => {
   const ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) return;
 
+  const lowPower =
+    typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4;
+
   let width = 0;
   let height = 0;
   let particles: Particle[] = [];
   const ripples: Ripple[] = [];
   const mouse = { x: -1000, y: -1000, active: false };
+  let running = true;
 
   function resize() {
     if (!canvas || !ctx) return;
     width = window.innerWidth;
     height = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, lowPower ? 1.5 : 2);
     canvas.width = width * dpr;
     canvas.height = height * dpr;
     ctx.scale(dpr, dpr);
   }
 
   function createParticles() {
-    const count = Math.min(Math.floor((width * height) / 18000), 65);
+    const budget = lowPower ? 30 : 65;
+    const count = Math.min(Math.floor((width * height) / (lowPower ? 28000 : 18000)), budget);
     particles = [];
     const colors = ['#06b6d4', '#10b981', '#38bdf8'];
 
@@ -103,9 +108,12 @@ onMounted(() => {
   }
 
   function loop() {
-    if (!ctx || !width || !height) return;
+    if (!running || !ctx || !width || !height) return;
 
     ctx.clearRect(0, 0, width, height);
+
+    const lineDist = lowPower ? 0 : 110;
+    const repulsionDist = lowPower ? 90 : 140;
 
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
@@ -122,10 +130,10 @@ onMounted(() => {
         const dx = mouse.x - p.x;
         const dy = mouse.y - p.y;
         const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 140) {
-          const force = (140 - dist) / 140;
-          p.x -= (dx / dist) * force * 1.5;
-          p.y -= (dy / dist) * force * 1.5;
+        if (dist < repulsionDist) {
+          const force = (repulsionDist - dist) / repulsionDist;
+          p.x -= (dx / dist) * force * (lowPower ? 0.8 : 1.5);
+          p.y -= (dy / dist) * force * (lowPower ? 0.8 : 1.5);
         }
       }
 
@@ -136,18 +144,20 @@ onMounted(() => {
       ctx.globalAlpha = Math.max(0.1, Math.min(1, currentAlpha));
       ctx.fill();
 
+      if (lineDist === 0) continue;
+
       for (let j = i + 1; j < particles.length; j++) {
         const p2 = particles[j];
         const dx = p.x - p2.x;
         const dy = p.y - p2.y;
         const dist = Math.sqrt(dx * dx + dy * dy);
 
-        if (dist < 110) {
+        if (dist < lineDist) {
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(p2.x, p2.y);
           ctx.strokeStyle = '#06b6d4';
-          ctx.globalAlpha = (1 - dist / 110) * 0.18;
+          ctx.globalAlpha = (1 - dist / lineDist) * 0.18;
           ctx.lineWidth = 0.8;
           ctx.stroke();
         }
@@ -179,14 +189,29 @@ onMounted(() => {
   resize();
   createParticles();
 
+  const handleVisibilityChange = () => {
+    if (document.hidden) {
+      running = false;
+      if (animationFrameId !== null) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+    } else if (!running) {
+      running = true;
+      loop();
+    }
+  };
+
   window.addEventListener('resize', resize, { passive: true });
   window.addEventListener('mousemove', handleMouseMove, { passive: true });
   window.addEventListener('mouseleave', handleMouseLeave, { passive: true });
   document.addEventListener('click', handleClick, { passive: true });
+  document.addEventListener('visibilitychange', handleVisibilityChange);
 
   loop();
 
   onUnmounted(() => {
+    running = false;
     if (animationFrameId) {
       cancelAnimationFrame(animationFrameId);
     }
@@ -194,6 +219,7 @@ onMounted(() => {
     window.removeEventListener('mousemove', handleMouseMove);
     window.removeEventListener('mouseleave', handleMouseLeave);
     document.removeEventListener('click', handleClick);
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
   });
 });
 </script>
