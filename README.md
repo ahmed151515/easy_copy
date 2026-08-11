@@ -1,125 +1,95 @@
 # Easy Copy
 
-A zero-login, zero-install web tool for transferring files and notes between devices — for example, from your personal laptop to a shared, library, or work computer.
+A zero-account web application for transferring files and text notes between
+devices through password-protected, temporary sessions.
 
-There are no persistent accounts. Instead, you create a temporary **session** protected by a name and password, then join that same session from another device to access its contents. Sessions expire automatically and are purged along with everything in them.
+No persistent user accounts, no email registration, no installation. You create
+a short-lived session, join it from another device, transfer what you need, and
+let the session expire.
 
-Easy Copy isn't trying to replace cloud storage. It's built for the specific moment when you don't want to log into a personal account (Google, Microsoft, etc.) on a device you don't control, and just need to move a few files or a note across quickly.
+## Live Demo
 
-## How it works
+- **Live app:** https://easy-copy.pages.dev/
+- **Source code:** https://github.com/ahmed151515/easy_copy
 
-1. **Create a session** — pick a name, set a password, and choose how long it should last (15, 30, or 60 minutes).
-2. **Join from another device** — enter the same name and password to access the session.
-3. **Upload files and notes** — add up to a few files and text notes within the session's limits.
-4. **Session expires** — once the expiry time passes, the session and everything in it (files, notes, database rows) is automatically deleted.
+## The Problem
 
-No email, no account creation, no persistent identity — the session's name and password are the only credentials involved.
+There are moments when you need to move a file or a note to a library, work, or
+shared computer — but you don't want to log into your personal email or cloud
+storage on hardware you don't control.
+
+Easy Copy solves that with a disposable session: pick a name, set a password,
+choose how long the session lives, and open the same session on the other
+device. No account, no email, no traces left behind on the target machine.
+
+## How It Works
+
+1. **Create a session** — pick a session name, set a password, and choose a
+   lifetime: 15, 30, or 60 minutes.
+2. **Join from another device** — enter the same name and password on the
+   target device to open the workspace.
+3. **Transfer data** — upload and download files, and create, edit, or copy
+   text notes.
+4. **Session expires** — access is rejected once the deadline passes, and
+   expired sessions are processed by automated backend cleanup.
+
+## Features
+
+- No persistent account or email registration required.
+- Password-protected temporary sessions.
+- Cross-device access: the same credentials open the same session.
+- File upload with visible progress, plus download and deletion.
+- Plain-text notes: create, view, edit, copy, and delete.
+- Live countdown timer for the active session.
+- Warning state during the final five minutes before expiry.
+- Manual session ending and per-tab logout.
+- Responsive layout for desktop and mobile.
+- Keyboard-accessible forms and dialogs.
+- Reduced-motion support.
+- Per-page SEO metadata and social-sharing previews.
+
+## Tech Stack
+
+- **Frontend:** Vue 3, TypeScript, Vite, Vue Router
+- **Backend:** Supabase, PostgreSQL, Supabase Storage, Deno Edge Functions
+- **Testing:** Vitest
+- **Hosting:** Cloudflare Pages
 
 ## Architecture
 
-```
-Browser (Vue 3 + Vite SPA)
-        │
-        │  fetch() via Supabase JS SDK with custom headers
-        ▼
-Supabase Edge Functions (Deno)
-        │
-        │  service-role client (bypasses RLS)
-        ▼
-Supabase Postgres + Storage
+```text
+Vue 3 + TypeScript Frontend
+             |
+      Supabase Backend
+             |
+   PostgreSQL + Storage
 ```
 
-The frontend is a single-page application (SPA) built with Vue 3 and Vite — it talks directly to Supabase Edge Functions over HTTP. Those Edge Functions are the only component allowed to read or write the database and storage; the browser never talks to Supabase directly with its own credentials. Row Level Security is enabled on every table with no client-facing policies, so even the public anon key has zero direct access — all access goes through the Edge Functions using the service-role key.
+The Vue single-page application handles the user experience, while Supabase
+Edge Functions coordinate session, note, and file operations. PostgreSQL stores
+session metadata and notes, and Supabase Storage holds uploaded files. The
+frontend is hosted on Cloudflare Pages.
 
-A scheduled cleanup job periodically finds expired sessions and deletes them, independent of whether anyone is actively using the app.
+## Privacy and Session Expiry
 
-## Tech stack
+- Session passwords are hashed before they are stored.
+- Session access is rejected once the session deadline passes.
+- Expired sessions are processed by automated backend cleanup.
+- Session credentials are kept only for the current browser-tab session and
+  can be cleared with a single logout action.
 
-- **Frontend**: [Vue 3](https://vuejs.org) + [Vite](https://vitejs.dev) SPA with [Vue Router](https://router.vuejs.org) for client-side routing.
-- **Backend**: [Supabase](https://supabase.com) — Postgres, Storage, and Edge Functions (Deno/TypeScript). Supabase Auth is deliberately not used; sessions have their own custom name/password logic instead of user accounts.
-- **Hosting**: [Cloudflare Pages](https://pages.cloudflare.com) serving the static Vite build.
-- **Password hashing**: [bcrypt-ts](https://github.com/GameSquad/bcrypt-ts), a pure-TypeScript bcrypt implementation. Chosen over argon2 because argon2's native/WASM bindings aren't compatible with the Deno runtime Edge Functions run on.
+## Current Limits
 
-Why no accounts: the tool is meant for quick, disposable handoffs, not identity. Adding real auth would add friction (and a reason to log into something on an untrusted device) without adding value for this use case.
+- Session name: 1–50 characters.
+- Password: minimum 5 characters.
+- Session duration: 15, 30, or 60 minutes.
+- Notes: up to 5 per session.
+- Files: up to 50 MB per file, up to 100 MB total per session.
 
-## Component Tree & Architecture
+## Author
 
-```
-App.vue
- └── Layout.vue (Main Layout Shell, Header, Footer, ErrorDialog)
-      ├── Views (Vue Router)
-      │    ├── HomeView.vue (Landing page & feature introduction)
-      │    ├── SessionsHubView.vue (Selection screen to create or join)
-      │    ├── CreateSessionView.vue (Session creation form)
-      │    ├── JoinSessionView.vue (Session join form)
-      │    └── SessionDataView.vue (Active workspace for notes & files)
-      └── Components
-           ├── QuantumCanvas.vue (Interactive background animation)
-           ├── SessionBadge.vue (Active session indicator widget)
-           ├── FormInput.vue (Reusable form input with validation)
-           └── ErrorDialog.vue (Global error modal service component)
-```
+Built as a solo project by **Ahmed Arafa**.
 
-### Routing & Navigation Guards
-
-- **Vue Router**: Configured with `createWebHistory()`.
-- **Global `router.beforeEach` Guard**: Intercepts direct navigation to `/sessions/data`. If active session credentials (`session_name` and `session_pass`) are missing from `sessionStorage`, navigation is instantly blocked and redirected to `/sessions` before the view mounts.
-- **SEO & Meta Handling**: Uses custom composable (`useSeo`) with route meta fallback to dynamically update document title and robot tags per route.
-
-## Data model
-
-Three tables in Postgres:
-
-- **`sessions`** — `id` (uuid), `name` (unique), `password` (bcrypt hash), `created_at`, `end_at`.
-- **`notes`** — belongs to a session, cascades on delete. Title is unique per session (not globally).
-- **`files`** — belongs to a session, cascades on delete. Stores the file's metadata; the actual file content lives in Supabase Storage, keyed by the file's own uuid.
-
-Row Level Security is enabled on all three tables, but no policies are defined for the client (anon/publishable) role — the browser has no direct read or write access at all. Every operation goes through an Edge Function using the service-role key, which bypasses RLS by design.
-
-## Auth model
-
-There are no user accounts and no Supabase Auth. Instead:
-
-- Each session has a password, hashed with bcrypt before storage.
-- To perform any authenticated action (view, edit, delete), a request sends the session's **name** and **password** as custom headers — `X-Session-Name` and `X-Session-Password` — rather than real HTTP Basic Auth, so browsers don't show a native login prompt.
-- A shared `checkSessionAuth` helper looks up the session by name, confirms it hasn't expired, and verifies the password against the stored hash. It's used by every function that needs authorization.
-- Every operation on a note or file is additionally scoped to its parent session (`session_id`), so even a guessed or leaked child-record id can't be used to tamper with another session's data.
-- Creating a session requires no auth, since there's nothing to authenticate against yet.
-
-## API overview
-
-Edge Functions are organized by resource, with each function internally routing by HTTP method:
-
-- **`session`**
-  - `POST` — create a new session (name, password, expiry duration). No auth required.
-  - `GET` — fetch a session along with its notes and files. Requires auth headers; doubles as the "join" check, since a successful `GET` confirms the credentials are valid.
-  - `DELETE` — delete a session and everything in it (files, notes, storage objects). Requires auth headers.
-
-- **`note`**
-  - `POST` — create a note (capped per session).
-  - `PATCH` — edit a note.
-  - `DELETE` — delete a note.
-  - All require auth headers.
-
-- **`file`**
-  - `POST` — upload a file (capped per session, with a per-file size limit).
-  - `DELETE` — delete a file.
-  - All require auth headers.
-
-Every endpoint returns errors as `{ error: "..." }` with an appropriate HTTP status code.
-
-## Cleanup and expiry
-
-A scheduled job runs periodically and looks for sessions whose `end_at` has passed. Rather than trying to clear the entire backlog in one run, each invocation processes a bounded batch (deleting associated storage files, then database rows), with several deletions running concurrently to keep things fast without overwhelming the database or storage. If more expired sessions remain after a run, the next scheduled run picks them up — so a burst of expirations drains over a few cycles rather than risking a single run timing out.
-
-Individual Edge Functions also check a session's `end_at` on every request in the meantime, so an expired-but-not-yet-cleaned-up session can't still be accessed.
-
-## Limits
-
-The security and resource limits here are intentionally modest — this is a personal, low-stakes tool rather than an enterprise system, and the limits reflect that:
-
-- Password: minimum 5 characters
-- Session name: 1–50 characters
-- Files: up to 3 per session, 5MB each
-- Notes: up to 5 per session
-- Session duration: 15, 30, or 60 minutes
+- GitHub: https://github.com/ahmed151515
+- Repository: https://github.com/ahmed151515/easy_copy
+- Live app: https://easy-copy.pages.dev/
