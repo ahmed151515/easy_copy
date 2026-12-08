@@ -1,11 +1,16 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { type SupabaseContext, withSupabase } from "jsr:@supabase/server";
 import { hash } from "npm:bcrypt-ts";
-import { checkSessionAuth } from "../_shared/auth.ts";
+import {
+  checkCredentials,
+  checkSessionAuth,
+  createToken,
+} from "../_shared/auth.ts";
 import { corsHeadersCustom } from "../_shared/cors.ts";
 import { deleteSession } from "../_shared/deleteSession.ts";
 import { logError } from "../_shared/logger.ts";
 import { jsonError, jsonSuccess } from "../_shared/response.ts";
+
 export default {
   fetch: withSupabase(
     { auth: "publishable", cors: corsHeadersCustom },
@@ -13,7 +18,16 @@ export default {
       if (req.method === "POST") {
         return await handleCreate(req, ctx);
       }
-      const auth = await checkSessionAuth(req, ctx);
+      // const auth = await checkSessionAuth(req, ctx);
+
+      let auth;
+      let useCredentials = false;
+      if (!req.headers.has("x-token") && req.method === "GET") {
+        auth = await checkCredentials(req, ctx);
+        useCredentials = true;
+      } else {
+        auth = await checkSessionAuth(req, ctx);
+      }
 
       if (!auth.authorized) {
         return jsonError(auth.error ?? "Unauthorized.", auth.status ?? 401);
@@ -23,7 +37,7 @@ export default {
 
       switch (req.method) {
         case "GET":
-          return await handleGet(req, ctx, session);
+          return await handleGet(req, ctx, session, useCredentials);
         case "DELETE":
           return await handleDelete(req, ctx, session);
         default:
@@ -114,13 +128,16 @@ async function handleCreate(
     return jsonError("Failed to create session.", 500);
   }
 
-  return jsonSuccess(data, 201);
+  const token = await createToken(trim_name, endDate);
+
+  return jsonSuccess({ session: data, token }, 201);
 }
 
 async function handleGet(
   _req: Request,
   ctx: SupabaseContext,
   session: any,
+  useCredentials: boolean,
 ): Promise<Response> {
   const { data: notes, error: notesError } = await ctx.supabaseAdmin
     .from("notes")
@@ -156,6 +173,14 @@ async function handleGet(
 
   // Omit hashed password from returned session payload
   const { password: _password, ...safeSession } = session;
+
+  if (useCredentials) {
+    const token = await createToken(
+      safeSession.name,
+      new Date(safeSession.end_at),
+    );
+    return jsonSuccess({ session: safeSession, token, notes, files }, 200);
+  }
 
   return jsonSuccess({ session: safeSession, notes, files }, 200);
 }

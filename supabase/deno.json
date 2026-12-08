@@ -1,5 +1,6 @@
 {
   "imports": {
+    "@panva/jose": "jsr:@panva/jose@^6.2.12",
     "@supabase/functions-js": "jsr:@supabase/functions-js@^2",
     "@supabase/server": "npm:@supabase/server@^1.4.0",
     "@supabase/supabase-js": "jsr:@supabase/supabase-js@^2.110.3",

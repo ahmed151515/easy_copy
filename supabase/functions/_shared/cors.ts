@@ -6,6 +6,7 @@ corsHeadersCustom["Access-Control-Allow-Headers"] = [
     corsHeadersCustom["Access-Control-Allow-Headers"],
     "x-session-name",
     "x-session-password",
+    "x-token",
 ].join(", ");
 
 export { corsHeadersCustom };

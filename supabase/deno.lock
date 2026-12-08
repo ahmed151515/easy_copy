@@ -1,6 +1,7 @@
 {
   "version": "5",
   "specifiers": {
+    "jsr:@panva/jose@^6.2.12": "6.2.12",
     "jsr:@supabase/functions-js@2": "2.110.3",
     "jsr:@supabase/supabase-js@*": "2.110.3",
     "jsr:@supabase/supabase-js@2": "2.110.3",
@@ -16,6 +17,9 @@
     "npm:openai@^4.52.5": "4.104.0"
   },
   "jsr": {
+    "@panva/jose@6.2.12": {
+      "integrity": "45dd3888cff0c45dbd91ca5279f7fd4324227042d19df91504aa2c0678b3edcc"
+    },
     "@supabase/functions-js@2.110.3": {
       "integrity": "7adfac0394c29a5366b5764689b08305aef2cedc543bf509bdcca6c51233cb99",
       "dependencies": [
@@ -342,6 +346,7 @@
   },
   "workspace": {
     "dependencies": [
+      "jsr:@panva/jose@^6.2.12",
       "jsr:@supabase/functions-js@2",
       "jsr:@supabase/supabase-js@^2.110.3",
       "npm:@supabase/server@^1.4.0",
