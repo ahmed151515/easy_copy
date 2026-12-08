@@ -8,9 +8,8 @@
       <span>Back to Transfer Hub</span>
     </router-link>
 
-    <div class="form-card tactical-border-container laser-corners">
+    <div class="form-card">
       <div class="form-header">
-        <SessionBadge variant="emerald" :pulse="true">JOIN ACTIVE SESSION</SessionBadge>
         <h1 class="form-title">Join a Session</h1>
         <p class="form-subtitle">
           Enter the session name and password created on the host device to access shared text notes and files.
@@ -58,7 +57,7 @@
       </form>
 
       <div class="form-footer-tip">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2" aria-hidden="true">
           <circle cx="12" cy="12" r="10"></circle>
           <line x1="12" y1="16" x2="12" y2="12"></line>
           <line x1="12" y1="8" x2="12.01" y2="8"></line>
@@ -73,7 +72,6 @@
 import { ref, watch, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import FormInput from '../components/FormInput.vue';
-import SessionBadge from '../components/SessionBadge.vue';
 import { sessionService } from '../services';
 import { showError, parseEdgeError } from '../services/errorDialog';
 import { useSeo, webApplicationSchema, breadcrumbSchema } from '../composables/useSeo';
@@ -159,17 +157,17 @@ async function handleSubmit() {
 
 <style scoped>
 .form-page-container {
-  padding: 2.5rem 1.5rem 4rem;
-  max-width: 540px;
+  padding: 2rem 1.5rem 3.5rem;
+  max-width: 520px;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
 .back-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--text-secondary);
@@ -181,46 +179,45 @@ async function handleSubmit() {
 }
 
 .back-link:hover {
-  color: var(--accent-cyan);
+  color: var(--accent-primary);
 }
 
 .form-card {
-  background: var(--bg-surface);
+  background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 2.25rem 2rem;
-  box-shadow: var(--shadow-lg);
-  display: flex;
-  flex-direction: column;
-  gap: 1.75rem;
-}
-
-.form-header {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-}
-
-.form-title {
-  font-size: 1.85rem;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-}
-
-.form-subtitle {
-  font-size: 0.925rem;
-  color: var(--text-secondary);
-  line-height: 1.5;
-}
-
-.session-form {
+  padding: 2rem 1.75rem;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
 }
 
+.form-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.form-title {
+  font-size: 1.7rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.form-subtitle {
+  font-size: 0.925rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.session-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
 .form-actions {
-  margin-top: 0.5rem;
+  margin-top: 0.35rem;
 }
 
 .full-width {
@@ -229,9 +226,9 @@ async function handleSubmit() {
 
 .form-footer-tip {
   display: flex;
-  align-items: flex-start;
-  gap: 0.6rem;
-  font-size: 0.78rem;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.8rem;
   color: var(--text-secondary);
   line-height: 1.4;
   padding-top: 1rem;

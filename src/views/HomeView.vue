@@ -4,11 +4,9 @@
     <section class="hero-section">
       <div class="container hero-container">
         <div class="hero-content">
-          <SessionBadge variant="cyan" :pulse="true">Zero-Login Cross-Device Utility</SessionBadge>
-
           <h1 class="hero-title">
             Cross-Device Transfers.<br />
-            <span class="text-gradient">Zero Accounts.</span> Zero Footprint.
+            <span class="title-accent">Zero Accounts.</span> Zero Footprint.
           </h1>
 
           <p class="hero-subtitle">
@@ -17,15 +15,15 @@
 
           <div class="hero-actions">
             <router-link to="/sessions/create" class="btn btn-primary btn-lg">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12" y2="16"></line>
                 <line x1="8" y1="12" x2="16" y2="12"></line>
               </svg>
               <span>Create New Session</span>
             </router-link>
             <router-link to="/sessions/join" class="btn btn-secondary btn-lg">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
                 <polyline points="10 17 15 12 10 7"></polyline>
                 <line x1="15" y1="12" x2="3" y2="12"></line>
@@ -40,15 +38,15 @@
 
           <div class="hero-trust-row">
             <div class="trust-item">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
               <span>No email or auth required</span>
             </div>
             <div class="trust-item">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
               <span>Auto-purged after 15, 30, or 60 minutes</span>
             </div>
             <div class="trust-item">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
               <span>Browser requests flow through server-side functions</span>
             </div>
           </div>
@@ -60,16 +58,15 @@
           </div>
         </div>
 
-        <!-- Interactive Preview Card -->
+        <!-- Preview Card -->
         <div class="hero-preview">
-          <div class="preview-card tactical-border-container laser-corners">
+          <div class="preview-card">
             <div class="preview-header">
               <div class="preview-session-info">
-                <span class="preview-label">EXAMPLE SESSION</span>
+                <span class="preview-label">Example session</span>
                 <span class="preview-session-name">library-laptop-99</span>
               </div>
               <div class="preview-timer-badge">
-                <span class="dot-indicator" aria-hidden="true"></span>
                 <span class="preview-timer">15:00 demo</span>
               </div>
             </div>
@@ -100,7 +97,7 @@
 
             <div class="preview-footer">
               <div class="preview-status">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-amber)" stroke-width="2" aria-hidden="true"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-warning)" stroke-width="2" aria-hidden="true"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
                 <span>Session auto-deletes permanently on expiry</span>
               </div>
             </div>
@@ -118,21 +115,21 @@
         </div>
 
         <ol class="how-steps">
-          <li class="how-step tactical-border-container">
+          <li class="how-step">
             <span class="how-step-number" aria-hidden="true">1</span>
             <div>
               <h3>Create a temporary session</h3>
               <p>Set a session name, password, and time limit (15, 30, or 60 minutes).</p>
             </div>
           </li>
-          <li class="how-step tactical-border-container">
+          <li class="how-step">
             <span class="how-step-number" aria-hidden="true">2</span>
             <div>
               <h3>Open it on the other device</h3>
               <p>Use the same name and password to join and transfer files or notes.</p>
             </div>
           </li>
-          <li class="how-step tactical-border-container">
+          <li class="how-step">
             <span class="how-step-number" aria-hidden="true">3</span>
             <div>
               <h3>Let it expire automatically</h3>
@@ -154,39 +151,39 @@
         </div>
 
         <div class="features-grid">
-          <div class="feature-card tactical-border-container laser-corners">
-            <div class="feature-icon cyan-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <div class="feature-item">
+            <div class="feature-heading">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                 <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
               </svg>
+              <h3 class="feature-title">No Account Needed</h3>
             </div>
-            <h3 class="feature-title">No Account Needed</h3>
             <p class="feature-desc">
               Skip email verification, password managers, and multi-factor prompts. Pick a session name and password, then access it instantly on any device.
             </p>
           </div>
 
-          <div class="feature-card tactical-border-container laser-corners">
-            <div class="feature-icon emerald-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <div class="feature-item">
+            <div class="feature-heading">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="10"></circle>
                 <polyline points="12 6 12 12 16 14"></polyline>
               </svg>
+              <h3 class="feature-title">Bounded Lifespan</h3>
             </div>
-            <h3 class="feature-title">Bounded Lifespan</h3>
             <p class="feature-desc">
               Choose between 15, 30, or 60 minute timers. Once time runs out, a background cleanup job permanently purges all files, text notes, and database records.
             </p>
           </div>
 
-          <div class="feature-card tactical-border-container laser-corners">
-            <div class="feature-icon amber-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <div class="feature-item">
+            <div class="feature-heading">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
               </svg>
+              <h3 class="feature-title">No Direct Browser DB Login</h3>
             </div>
-            <h3 class="feature-title">No Direct Browser DB Login</h3>
             <p class="feature-desc">
               The browser does not use direct database credentials. Requests pass through server-side functions that validate session access before reading or writing data.
             </p>
@@ -198,7 +195,7 @@
     <!-- Resource Limits Section -->
     <section class="limits-section">
       <div class="container">
-        <div class="limits-card tactical-border-container">
+        <div class="limits-card">
           <div class="limits-header">
             <h3 class="limits-title">Modest Limits, Maximum Privacy</h3>
             <p class="limits-subtitle">Designed specifically for quick, lightweight handoffs across computers.</p>
@@ -230,7 +227,7 @@
     <!-- Call to Action Banner -->
     <section class="cta-section">
       <div class="container">
-        <div class="cta-card tactical-border-container laser-corners">
+        <div class="cta-card">
           <div class="cta-content">
             <h2 class="cta-title">Ready to Transfer a File or Note?</h2>
             <p class="cta-desc">Start a temporary session now or join an active session using your session credentials.</p>
@@ -261,20 +258,20 @@ useSeo({
 
 <style scoped>
 .hero-section {
-  padding: 4rem 0 3rem;
+  padding: 3.5rem 0 2.5rem;
   position: relative;
 }
 
 @media (min-width: 960px) {
   .hero-section {
-    padding: 5.5rem 0 4.5rem;
+    padding: 4.5rem 0 3.5rem;
   }
 }
 
 .hero-container {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 3.5rem;
+  gap: 3rem;
   align-items: center;
 }
 
@@ -287,56 +284,56 @@ useSeo({
 .hero-content {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.35rem;
 }
 
 .hero-title {
-  font-size: 2.5rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-size: 2.25rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
   line-height: 1.15;
 }
 
 @media (min-width: 640px) {
   .hero-title {
-    font-size: 3.25rem;
+    font-size: 2.85rem;
   }
 }
 
-.text-gradient {
-  color: var(--accent-cyan);
+.title-accent {
+  color: var(--accent-primary);
 }
 
 .hero-subtitle {
-  font-size: 1.1rem;
-  line-height: 1.6;
+  font-size: 1.05rem;
+  line-height: 1.65;
   color: var(--text-secondary);
-  max-width: 580px;
+  max-width: 560px;
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
-  margin-top: 0.5rem;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
 }
 
 .hero-decision-help {
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   color: var(--text-secondary);
-  margin-top: -0.25rem;
 }
 
 .hero-decision-help strong {
   color: var(--text-primary);
+  font-weight: 600;
 }
 
 .hero-trust-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.25rem;
-  margin-top: 1rem;
-  padding-top: 1.5rem;
+  gap: 1rem 1.25rem;
+  margin-top: 0.5rem;
+  padding-top: 1.25rem;
   border-top: 1px solid var(--border-subtle);
 }
 
@@ -350,10 +347,10 @@ useSeo({
 
 .hero-proof-strip {
   display: grid;
-  gap: 0.65rem;
-  margin-top: 1rem;
-  padding: 0.95rem 1rem;
-  background: rgba(255, 255, 255, 0.02);
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+  padding: 0.9rem 1rem;
+  background-color: var(--bg-surface-subtle);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   font-size: 0.84rem;
@@ -365,28 +362,21 @@ useSeo({
   font-weight: 600;
 }
 
-.hero-preview {
-  perspective: 1000px;
-}
-
 .preview-card {
-  background: var(--bg-glass);
-  backdrop-filter: blur(8px);
-  border: 1px solid var(--border-hover);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 1.5rem;
-  box-shadow: var(--shadow-lg), var(--shadow-glow);
+  padding: 1.35rem;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  position: relative;
+  gap: 1.1rem;
 }
 
 .preview-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 1rem;
+  padding-bottom: 0.9rem;
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -397,10 +387,9 @@ useSeo({
 }
 
 .preview-label {
-  font-family: var(--font-mono);
   font-size: 0.75rem;
+  font-weight: 500;
   color: var(--text-muted);
-  letter-spacing: 0.05em;
 }
 
 .preview-session-name {
@@ -413,26 +402,25 @@ useSeo({
 .preview-timer-badge {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  padding: 0.3rem 0.75rem;
+  background-color: var(--accent-primary-tint);
+  border: 1px solid var(--accent-primary-border);
+  padding: 0.25rem 0.65rem;
   border-radius: var(--radius-full);
 }
 
 .preview-timer {
   font-family: var(--font-mono);
   font-weight: 600;
-  font-size: 0.8rem;
-  color: var(--accent-emerald);
+  font-size: 0.78rem;
+  color: var(--accent-primary);
 }
 
 .how-section {
-  padding: 2.5rem 0 1.5rem;
+  padding: 2.5rem 0 2rem;
 }
 
 .how-header {
-  margin-bottom: 2rem;
+  margin-bottom: 1.75rem;
 }
 
 .how-steps {
@@ -451,9 +439,9 @@ useSeo({
 
 .how-step {
   display: flex;
-  gap: 0.9rem;
-  padding: 1.2rem;
-  background: var(--bg-surface);
+  gap: 0.85rem;
+  padding: 1.25rem;
+  background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
 }
@@ -462,20 +450,22 @@ useSeo({
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.7rem;
-  height: 1.7rem;
+  width: 1.65rem;
+  height: 1.65rem;
   border-radius: var(--radius-full);
-  background: var(--accent-cyan-glow);
-  color: var(--accent-cyan);
+  background-color: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 600;
   flex: 0 0 auto;
 }
 
 .how-step h3 {
   font-size: 0.98rem;
-  margin-bottom: 0.4rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
 }
 
 .how-step p {
@@ -487,26 +477,27 @@ useSeo({
 .preview-body {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.65rem;
 }
 
 .preview-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.85rem 1rem;
-  background: var(--bg-surface);
+  padding: 0.75rem 0.9rem;
+  background-color: var(--bg-root);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   gap: 0.75rem;
 }
 
 .preview-item-icon {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: var(--radius-sm);
-  background: rgba(6, 182, 212, 0.1);
-  color: var(--accent-cyan);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -516,14 +507,14 @@ useSeo({
 .preview-item-meta {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.1rem;
   flex: 1;
   min-width: 0;
 }
 
 .preview-item-title {
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -536,137 +527,108 @@ useSeo({
 }
 
 .preview-footer {
-  padding-top: 0.5rem;
+  padding-top: 0.25rem;
 }
 
 .preview-status {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
   font-size: 0.78rem;
   color: var(--text-secondary);
 }
 
 .features-section {
-  padding: 3.2rem 0 4rem;
+  padding: 3rem 0 3.5rem;
   border-top: 1px solid var(--border-subtle);
 }
 
 .section-header {
-  text-align: center;
-  max-width: 640px;
-  margin: 0 auto 3rem;
+  max-width: 620px;
+  margin-bottom: 2.25rem;
 }
 
 .section-title {
-  font-size: 1.85rem;
-  font-weight: 700;
-  margin-bottom: 0.75rem;
+  font-size: 1.65rem;
+  font-weight: 600;
+  margin-bottom: 0.6rem;
   letter-spacing: -0.02em;
 }
 
 .section-subtitle {
-  font-size: 1.05rem;
+  font-size: 1rem;
   color: var(--text-secondary);
 }
 
 .features-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.5rem;
+  gap: 2rem;
 }
 
 @media (min-width: 768px) {
   .features-grid {
     grid-template-columns: repeat(3, 1fr);
+    gap: 2.25rem;
   }
 }
 
-.feature-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  padding: 2rem;
+.feature-item {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  transition: all 0.2s ease;
+  gap: 0.65rem;
 }
 
-.feature-card:hover {
-  border-color: var(--border-hover);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-sm);
-}
-
-.feature-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-md);
+.feature-heading {
   display: flex;
   align-items: center;
-  justify-content: center;
-}
-
-.cyan-icon {
-  background: var(--accent-cyan-glow);
-  color: var(--accent-cyan);
-  border: 1px solid rgba(6, 182, 212, 0.3);
-}
-
-.emerald-icon {
-  background: var(--accent-emerald-glow);
-  color: var(--accent-emerald);
-  border: 1px solid rgba(16, 185, 129, 0.3);
-}
-
-.amber-icon {
-  background: var(--accent-amber-glow);
-  color: var(--accent-amber);
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  gap: 0.55rem;
 }
 
 .feature-title {
-  font-size: 1.2rem;
-  font-weight: 700;
+  font-size: 1.08rem;
+  font-weight: 600;
 }
 
 .feature-desc {
-  font-size: 0.925rem;
+  font-size: 0.92rem;
   color: var(--text-secondary);
   line-height: 1.6;
 }
 
 .limits-section {
-  padding: 2rem 0;
+  padding: 1.5rem 0;
 }
 
 .limits-card {
-  background: linear-gradient(180deg, var(--bg-surface) 0%, rgba(18, 18, 21, 0.6) 100%);
+  background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 2.5rem 2rem;
+  padding: 2rem 1.75rem;
   text-align: center;
 }
 
 .limits-header {
-  margin-bottom: 2rem;
+  margin-bottom: 1.75rem;
 }
 
 .limits-title {
-  font-size: 1.4rem;
-  margin-bottom: 0.4rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
 }
 
 .limits-subtitle {
-  font-size: 0.95rem;
+  font-size: 0.925rem;
   color: var(--text-muted);
 }
 
 .limits-grid {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
   align-items: center;
   justify-content: center;
 }
@@ -687,14 +649,14 @@ useSeo({
 
 .stat-number {
   font-family: var(--font-mono);
-  font-size: 2.25rem;
-  font-weight: 800;
-  color: var(--accent-cyan);
+  font-size: 1.85rem;
+  font-weight: 600;
+  color: var(--accent-primary);
 }
 
 .stat-label {
-  font-weight: 600;
-  font-size: 0.95rem;
+  font-weight: 500;
+  font-size: 0.92rem;
   color: var(--text-primary);
 }
 
@@ -706,28 +668,28 @@ useSeo({
 .limit-divider {
   width: 100%;
   height: 1px;
-  background: var(--border-subtle);
+  background-color: var(--border-subtle);
 }
 
 @media (min-width: 640px) {
   .limit-divider {
     width: 1px;
-    height: 48px;
+    height: 44px;
   }
 }
 
 .cta-section {
-  padding: 3rem 0 4rem;
+  padding: 2.25rem 0 3.5rem;
 }
 
 .cta-card {
-  background: radial-gradient(circle at 0% 0%, var(--accent-cyan-glow) 0%, transparent 60%), var(--bg-surface);
-  border: 1px solid var(--border-hover);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 3rem 2rem;
+  padding: 2.25rem 1.75rem;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.5rem;
   align-items: center;
   text-align: center;
 }
@@ -737,26 +699,26 @@ useSeo({
     flex-direction: row;
     justify-content: space-between;
     text-align: left;
-    padding: 3.5rem;
+    padding: 2.5rem 2.75rem;
   }
 }
 
 .cta-title {
-  font-size: 1.65rem;
-  font-weight: 700;
-  margin-bottom: 0.5rem;
+  font-size: 1.45rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
 }
 
 .cta-desc {
-  font-size: 1rem;
+  font-size: 0.95rem;
   color: var(--text-secondary);
-  max-width: 500px;
+  max-width: 480px;
 }
 
 .cta-buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 0.75rem;
   justify-content: center;
 }
 </style>

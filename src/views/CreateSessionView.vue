@@ -8,9 +8,8 @@
       <span>Back to Transfer Hub</span>
     </router-link>
 
-    <div class="form-card tactical-border-container laser-corners">
+    <div class="form-card">
       <div class="form-header">
-        <SessionBadge variant="cyan" :pulse="true">NEW TEMPORARY SESSION</SessionBadge>
         <h1 class="form-title">Create a Session</h1>
         <p class="form-subtitle">
           Configure a short-lived workspace. Expired sessions self-destruct along with all stored files and text notes.
@@ -49,7 +48,7 @@
 
         <!-- Password Notice -->
         <div class="notice-warning-box" role="note" aria-label="Important Notice">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-rose)" stroke-width="2" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-danger)" stroke-width="2" aria-hidden="true">
             <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
             <line x1="12" y1="9" x2="12" y2="13"></line>
             <line x1="12" y1="17" x2="12.01" y2="17"></line>
@@ -115,7 +114,6 @@
 import { ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import FormInput from '../components/FormInput.vue';
-import SessionBadge from '../components/SessionBadge.vue';
 import { sessionService } from '../services';
 import type { SessionDuration } from '../services/sessionService';
 import { showError, parseEdgeError } from '../services/errorDialog';
@@ -194,17 +192,17 @@ async function handleSubmit() {
 
 <style scoped>
 .form-page-container {
-  padding: 2.5rem 1.5rem 4rem;
-  max-width: 540px;
+  padding: 2rem 1.5rem 3.5rem;
+  max-width: 520px;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
 .back-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--text-secondary);
@@ -216,48 +214,47 @@ async function handleSubmit() {
 }
 
 .back-link:hover {
-  color: var(--accent-cyan);
+  color: var(--accent-primary);
 }
 
 .form-card {
-  background: var(--bg-surface);
+  background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 2.25rem 2rem;
-  box-shadow: var(--shadow-lg);
-  display: flex;
-  flex-direction: column;
-  gap: 1.75rem;
-}
-
-.form-header {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-}
-
-.form-title {
-  font-size: 1.85rem;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-}
-
-.form-subtitle {
-  font-size: 0.925rem;
-  color: var(--text-secondary);
-  line-height: 1.5;
-}
-
-.session-form {
+  padding: 2rem 1.75rem;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
 }
 
+.form-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.form-title {
+  font-size: 1.7rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.form-subtitle {
+  font-size: 0.925rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.session-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
 .duration-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 0.75rem;
+  gap: 0.65rem;
 }
 
 @media (max-width: 420px) {
@@ -274,18 +271,18 @@ async function handleSubmit() {
   }
 
   .duration-card-inner .duration-time {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
   }
 }
 
 .duration-card {
-  background: var(--bg-root);
+  background-color: var(--bg-root);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  padding: 0.85rem 0.5rem;
+  padding: 0.8rem 0.5rem;
   cursor: pointer;
   text-align: center;
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .duration-card:hover {
@@ -293,45 +290,43 @@ async function handleSubmit() {
 }
 
 .duration-card:focus-within {
-  border-color: var(--accent-cyan);
-  outline: 2px solid var(--accent-cyan);
+  border-color: var(--accent-primary);
+  outline: 2px solid var(--accent-primary);
   outline-offset: 2px;
-  box-shadow: 0 0 12px var(--accent-cyan-glow);
 }
 
 .duration-card.selected {
-  border-color: var(--accent-cyan);
-  background: var(--accent-cyan-glow);
-  box-shadow: 0 0 12px var(--accent-cyan-glow);
+  border-color: var(--accent-primary);
+  background-color: var(--accent-primary-tint);
 }
 
 .duration-card-inner {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.2rem;
+  gap: 0.18rem;
 }
 
 .duration-time {
   font-family: var(--font-mono);
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: var(--accent-cyan);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--accent-primary);
 }
 
 .duration-title {
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: 0.8rem;
+  font-weight: 500;
   color: var(--text-primary);
 }
 
 .duration-sub {
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   color: var(--text-muted);
 }
 
 .form-actions {
-  margin-top: 0.5rem;
+  margin-top: 0.35rem;
 }
 
 .full-width {
@@ -342,14 +337,14 @@ async function handleSubmit() {
   display: flex;
   align-items: flex-start;
   gap: 0.65rem;
-  background: var(--accent-rose-glow);
-  border: 1px solid rgba(239, 68, 68, 0.25);
+  background-color: var(--accent-danger-tint);
+  border: 1px solid var(--accent-danger-border);
   border-radius: var(--radius-md);
   padding: 0.75rem 0.9rem;
   margin-top: -0.25rem;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   line-height: 1.45;
-  color: var(--accent-rose-light);
+  color: var(--text-primary);
 }
 
 .notice-warning-box svg {
@@ -358,7 +353,7 @@ async function handleSubmit() {
 }
 
 .notice-warning-box strong {
-  color: var(--accent-rose);
-  font-weight: 700;
+  color: var(--accent-danger);
+  font-weight: 600;
 }
 </style>

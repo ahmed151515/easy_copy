@@ -1,19 +1,16 @@
 <template>
   <div class="app-layout">
-    <!-- Tactical Quantum Canvas Background -->
-    <QuantumCanvas />
-
     <!-- Site Header -->
     <header class="site-header">
       <div class="container header-container">
         <router-link to="/" class="brand-logo" aria-label="Easy Copy Home">
           <div class="logo-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="8" y="8" width="12" height="12" rx="2"></rect>
               <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path>
             </svg>
           </div>
-          <span class="logo-text">Easy<span class="logo-highlight">Copy</span></span>
+          <span class="logo-text">Easy Copy</span>
         </router-link>
 
         <nav class="header-nav">
@@ -59,8 +56,7 @@
 
         <div class="footer-meta">
           <div class="footer-badge">
-            <span class="dot-indicator" aria-hidden="true"></span>
-            <span>Auto-Expunging Storage</span>
+            <span>Auto-expunging storage</span>
           </div>
           <p class="footer-copyright">&copy; {{ new Date().getFullYear() }} Easy Copy. All data self-destructs upon session expiry.</p>
         </div>
@@ -75,7 +71,6 @@
 <script setup lang="ts">
 import { ref, onMounted, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import QuantumCanvas from '../components/QuantumCanvas.vue';
 import ErrorDialog from '../components/ErrorDialog.vue';
 import { sessionService } from '../services';
 
@@ -113,10 +108,9 @@ function handleLogout() {
 }
 
 .site-header {
-  height: 72px;
+  min-height: 64px;
   border-bottom: 1px solid var(--border-subtle);
-  background: var(--bg-glass);
-  backdrop-filter: blur(8px);
+  background-color: var(--bg-surface);
   position: sticky;
   top: 0;
   z-index: 100;
@@ -130,19 +124,16 @@ function handleLogout() {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
 }
 
 @media (max-width: 400px) {
-  .site-header {
-    height: auto;
-  }
-
   .header-container {
     justify-content: center;
-    padding: 0.35rem 1rem;
   }
 
-.header-nav,
+  .header-nav,
   .nav-unauth-actions {
     flex-wrap: wrap;
     justify-content: center;
@@ -152,39 +143,36 @@ function handleLogout() {
 .brand-logo {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
-  font-weight: 700;
-  font-size: 1.15rem;
+  gap: 0.55rem;
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
   color: var(--text-primary);
   text-decoration: none;
 }
 
 .logo-icon {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: var(--radius-md);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  background-color: var(--accent-primary-tint);
+  border: 1px solid var(--accent-primary-border);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--accent-cyan);
-}
-
-.logo-highlight {
-  color: var(--accent-cyan);
+  color: var(--accent-primary);
 }
 
 .header-nav {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
 .nav-unauth-actions {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
 .nav-auth-actions {
@@ -199,14 +187,14 @@ main#main-content {
 .site-footer {
   border-top: 1px solid var(--border-subtle);
   background-color: var(--bg-surface);
-  padding: 2.5rem 0;
+  padding: 2rem 0;
   margin-top: 4rem;
 }
 
 .footer-container {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
 @media (min-width: 640px) {
@@ -220,16 +208,16 @@ main#main-content {
 .footer-brand {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: 0.3rem;
 }
 
 .footer-logo {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
   font-weight: 600;
   color: var(--text-primary);
-  font-size: 0.95rem;
+  font-size: 0.9375rem;
 }
 
 .footer-tagline {
@@ -240,7 +228,7 @@ main#main-content {
 .footer-meta {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.35rem;
   align-items: flex-start;
 }
 
@@ -251,12 +239,9 @@ main#main-content {
 }
 
 .footer-badge {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--accent-emerald);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--accent-primary);
 }
 
 .footer-copyright {

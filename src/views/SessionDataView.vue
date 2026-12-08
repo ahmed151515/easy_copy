@@ -1,14 +1,14 @@
 <template>
   <div class="container session-data-container">
     <!-- Active Session Header Bar -->
-    <header class="session-header-bar tactical-border-container laser-corners">
+    <header class="session-header-bar">
       <div class="session-info">
-        <SessionBadge variant="emerald" :pulse="true">LIVE SESSION</SessionBadge>
+        <SessionBadge variant="emerald">Live Session</SessionBadge>
         <h1 class="session-name-title">{{ currentSessionName || 'Loading session...' }}</h1>
       </div>
 
       <div class="session-timer-box">
-        <span class="timer-label">SESSION EXPIRES IN</span>
+        <span class="timer-label">Session expires in</span>
         <div :class="['timer-digits', isLowTime ? 'timer-digits--low' : '']">{{ formattedTimeRemaining }}</div>
       </div>
 
@@ -25,14 +25,14 @@
 
     <!-- Low Time Warning -->
     <div v-if="isLowTime && !isExpired" class="low-time-banner" role="status" aria-live="polite">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-amber)" stroke-width="2" aria-hidden="true"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-warning)" stroke-width="2" aria-hidden="true"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
       <span><strong>Last chance:</strong> copy or download anything you need — this session auto-purges when the timer ends.</span>
     </div>
 
     <!-- Session Expired (Purge Confirmation) -->
     <div v-if="isExpired" class="expired-state" role="status">
-      <div class="expired-card tactical-border-container">
-        <SessionBadge variant="emerald">SESSION PURGED</SessionBadge>
+      <div class="expired-card">
+        <SessionBadge variant="emerald">Session Purged</SessionBadge>
         <h2 class="expired-title">Everything has been purged. Nothing remains.</h2>
         <p class="expired-desc">
           The session expired on schedule. All files, notes, and database records were permanently deleted.
@@ -47,10 +47,10 @@
     <!-- Main Workspace Grid -->
     <div v-else class="workspace-grid">
       <!-- LEFT COLUMN: NOTES MANAGEMENT -->
-      <section class="workspace-pane tactical-border-container" aria-labelledby="notes-pane-title">
+      <section class="workspace-pane" aria-labelledby="notes-pane-title">
         <div class="pane-header">
           <div class="pane-title-group">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
             <h2 id="notes-pane-title">Text Notes</h2>
             <span class="capacity-pill">{{ currentNotes.length }} of 5 used</span>
           </div>
@@ -100,7 +100,7 @@
       <section class="workspace-pane" aria-labelledby="files-pane-title">
         <div class="pane-header">
           <div class="pane-title-group">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
             <h2 id="files-pane-title">Shared Files</h2>
             <span class="capacity-pill pill-emerald">{{ formatBytes(totalFilesSize) }} of 100 MB used</span>
           </div>
@@ -118,7 +118,7 @@
         <!-- Upload Progress -->
         <div v-if="isUploadingFile" class="upload-progress" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="uploadProgress">
           <div class="upload-file-info">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2" aria-hidden="true"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2" aria-hidden="true"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
             <div class="upload-file-details">
               <span class="upload-file-name">{{ uploadingFileName }}</span>
               <span class="upload-file-size">{{ formatBytes(uploadingFileSize) }}</span>
@@ -153,7 +153,7 @@
                 <tr v-for="file in currentFiles" :key="file.id" :data-id="file.id">
                   <td class="title-cell">
                     <div class="file-icon-title">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
                       <span class="item-title-text" dir="auto">{{ file.name }}</span>
                     </div>
                   </td>
@@ -243,17 +243,17 @@
 
     <!-- Custom Confirm Dialog -->
     <dialog ref="confirmDialogRef" class="note-dialog" aria-labelledby="confirm-dialog-title" @click="onModalBackdropClick($event, confirmDialogRef)" @cancel="handleConfirmCancelled">
-      <div class="dialog-card" style="max-width: 440px; margin: auto;">
-        <div class="dialog-header" style="display: flex; align-items: center; gap: 0.75rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.75rem; margin-bottom: 1rem;">
-          <div style="width: 36px; height: 36px; border-radius: var(--radius-md); background: var(--accent-amber-glow); border: 1px solid rgba(245, 158, 11, 0.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-amber)" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+      <div class="dialog-card confirm-dialog-card">
+        <div class="dialog-header confirm-dialog-header">
+          <div class="confirm-icon-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-warning)" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
           </div>
-          <h3 id="confirm-dialog-title" class="dialog-title" style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin: 0;">{{ confirmTitle }}</h3>
+          <h3 id="confirm-dialog-title" class="dialog-title confirm-dialog-title">{{ confirmTitle }}</h3>
         </div>
-        <div class="modal-body" style="margin-bottom: 1.5rem; font-size: 0.95rem; line-height: 1.5; color: var(--text-secondary);">
+        <div class="confirm-dialog-body">
           {{ confirmMessage }}
         </div>
-        <div class="dialog-footer" style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+        <div class="dialog-footer confirm-dialog-footer">
           <button type="button" class="btn btn-secondary btn-sm" @click="handleConfirmResponse(false)">Cancel</button>
           <button type="button" class="btn btn-primary btn-sm" @click="handleConfirmResponse(true)">Confirm</button>
         </div>
@@ -752,21 +752,20 @@ function formatDate(isoString: string): string {
 
 <style scoped>
 .session-data-container {
-  padding: 2.5rem 1.5rem 4rem;
+  padding: 2rem 1.5rem 3.5rem;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.5rem;
 }
 
 .session-header-bar {
-  background: var(--bg-surface);
+  background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 1.25rem 1.75rem;
+  padding: 1.25rem 1.5rem;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  box-shadow: var(--shadow-lg);
+  gap: 1rem;
 }
 
 @media (min-width: 768px) {
@@ -780,21 +779,22 @@ function formatDate(isoString: string): string {
 .session-info {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  align-items: flex-start;
+  gap: 0.4rem;
 }
 
 .session-name-title {
   font-family: var(--font-mono);
-  font-size: 1.65rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .session-timer-box {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.15rem;
+  gap: 0.1rem;
 }
 
 @media (min-width: 768px) {
@@ -804,39 +804,39 @@ function formatDate(isoString: string): string {
 }
 
 .timer-label {
-  font-family: var(--font-mono);
-  font-size: 0.725rem;
+  font-size: 0.75rem;
+  font-weight: 500;
   color: var(--text-muted);
-  letter-spacing: 0.05em;
 }
 
 .timer-digits {
   font-family: var(--font-mono);
-  font-size: 2rem;
-  font-weight: 800;
-  color: var(--accent-cyan);
-  transition: color 0.4s ease;
+  font-size: 1.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-primary);
+  transition: color 0.3s ease;
 }
 
 .timer-digits--low {
-  color: var(--accent-amber);
+  color: var(--accent-warning);
 }
 
 .low-time-banner {
   display: flex;
   align-items: flex-start;
   gap: 0.6rem;
-  background: var(--accent-amber-glow);
-  border: 1px solid rgba(245, 158, 11, 0.35);
+  background-color: var(--accent-warning-tint);
+  border: 1px solid var(--accent-warning-border);
   border-radius: var(--radius-md);
   padding: 0.8rem 1rem;
   font-size: 0.875rem;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   line-height: 1.5;
 }
 
 .low-time-banner strong {
-  color: var(--accent-amber);
+  color: var(--accent-warning);
 }
 
 .expired-state {
@@ -846,23 +846,22 @@ function formatDate(isoString: string): string {
 }
 
 .expired-card {
-  background: var(--bg-surface);
+  background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 3rem 2rem;
-  max-width: 560px;
+  padding: 2.5rem 2rem;
+  max-width: 520px;
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1rem;
   text-align: center;
-  box-shadow: var(--shadow-lg);
 }
 
 .expired-title {
-  font-size: 1.5rem;
-  font-weight: 800;
+  font-size: 1.45rem;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
@@ -872,7 +871,7 @@ function formatDate(isoString: string): string {
 }
 
 .expired-actions {
-  margin-top: 0.75rem;
+  margin-top: 0.5rem;
 }
 
 .header-actions {
@@ -884,7 +883,7 @@ function formatDate(isoString: string): string {
 .workspace-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 2rem;
+  gap: 1.5rem;
 }
 
 @media (min-width: 960px) {
@@ -894,33 +893,36 @@ function formatDate(isoString: string): string {
 }
 
 .workspace-pane {
-  background: var(--bg-surface);
+  background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 1.5rem;
+  padding: 1.35rem;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  min-height: 440px;
+  gap: 1.15rem;
+  min-height: 420px;
 }
 
 .pane-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 1rem;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.9rem;
   border-bottom: 1px solid var(--border-subtle);
 }
 
 .pane-title-group {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.55rem;
+  flex-wrap: wrap;
 }
 
 .pane-title-group h2 {
-  font-size: 1.2rem;
-  font-weight: 700;
+  font-size: 1.1rem;
+  font-weight: 600;
 }
 
 .pane-actions {
@@ -931,22 +933,24 @@ function formatDate(isoString: string): string {
 }
 
 .limit-hint {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
 }
 
 .capacity-pill {
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  color: var(--accent-cyan);
-  background: var(--accent-cyan-glow);
-  padding: 0.15rem 0.5rem;
+  color: var(--text-secondary);
+  background-color: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+  padding: 0.15rem 0.55rem;
   border-radius: var(--radius-full);
 }
 
 .pill-emerald {
-  color: var(--accent-emerald);
-  background: var(--accent-emerald-glow);
+  color: var(--accent-primary);
+  background-color: var(--accent-primary-tint);
+  border-color: var(--accent-primary-border);
 }
 
 .items-list {
@@ -962,7 +966,7 @@ function formatDate(isoString: string): string {
   padding: 0.75rem 0.85rem;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  background: var(--bg-surface-raised, rgba(255, 255, 255, 0.02));
+  background-color: var(--bg-root);
 }
 
 .upload-file-info {
@@ -980,7 +984,7 @@ function formatDate(isoString: string): string {
 
 .upload-file-name {
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1003,14 +1007,14 @@ function formatDate(isoString: string): string {
   flex: 1;
   height: 8px;
   border-radius: var(--radius-full);
-  background: var(--accent-emerald-glow);
+  background-color: var(--accent-primary-tint);
   overflow: hidden;
 }
 
 .upload-progress-fill {
   height: 100%;
   border-radius: var(--radius-full);
-  background: var(--accent-emerald);
+  background-color: var(--accent-primary);
   transform-origin: left center;
   transform: scaleX(0);
   transition: transform 0.15s ease;
@@ -1019,14 +1023,14 @@ function formatDate(isoString: string): string {
 .upload-progress-label {
   font-family: var(--font-mono);
   font-size: 0.8rem;
-  color: var(--accent-emerald);
+  color: var(--accent-primary);
   white-space: nowrap;
 }
 
 .empty-state {
   margin: auto;
   text-align: center;
-  padding: 3rem 1.5rem;
+  padding: 2.5rem 1.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1034,12 +1038,12 @@ function formatDate(isoString: string): string {
 }
 
 .empty-state p {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-secondary);
 }
 
 .empty-state small {
-  margin-top: 0.35rem;
+  margin-top: 0.3rem;
   font-size: 0.825rem;
 }
 
@@ -1055,28 +1059,26 @@ function formatDate(isoString: string): string {
 
 .data-table th,
 .data-table td {
-  padding: 0.75rem 0.5rem;
+  padding: 0.7rem 0.5rem;
   text-align: left;
   border-bottom: 1px solid var(--border-subtle);
 }
 
 .data-table th {
-  font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--text-muted);
   font-weight: 600;
-  text-transform: uppercase;
 }
 
 .item-title-text {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-primary);
 }
 
 .item-time,
 .file-size {
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--text-secondary);
 }
 
@@ -1093,55 +1095,57 @@ function formatDate(isoString: string): string {
 .btn-xs {
   min-height: 40px;
   padding: 0.3rem 0.75rem;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 
 .btn-danger-subtle {
-  background: var(--accent-rose-glow);
-  color: var(--accent-rose-light);
-  border: 1px solid rgba(239, 68, 68, 0.25);
+  background-color: var(--accent-danger-tint);
+  color: var(--accent-danger);
+  border: 1px solid var(--accent-danger-border);
 }
 
 .btn-danger-subtle:hover {
-  background: rgba(239, 68, 68, 0.3);
+  background-color: var(--accent-danger-hover);
+  border-color: var(--accent-danger-hover);
+  color: #ffffff;
 }
 
 /* Modals */
 .note-dialog {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  background: var(--bg-surface);
+  background-color: var(--bg-surface);
   color: var(--text-primary);
   padding: 0;
-  max-width: 580px;
+  max-width: 560px;
   width: 92%;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-overlay);
   margin: auto;
 }
 
 .note-dialog::backdrop {
-  background: rgba(9, 9, 11, 0.8);
-  backdrop-filter: blur(8px);
+  background: var(--backdrop-overlay);
 }
 
 .dialog-card {
-  padding: 1.75rem;
+  padding: 1.5rem;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.15rem;
 }
 
 .dialog-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 0.85rem;
+  padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--border-subtle);
 }
 
 .dialog-title {
-  font-size: 1.2rem;
-  font-weight: 700;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 .modal-form {
@@ -1158,7 +1162,7 @@ function formatDate(isoString: string): string {
 
 .form-label-sm {
   font-size: 0.825rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-secondary);
 }
 
@@ -1182,5 +1186,42 @@ function formatDate(isoString: string): string {
   gap: 0.65rem;
   padding-top: 0.75rem;
   border-top: 1px solid var(--border-subtle);
+}
+
+.confirm-dialog-card {
+  max-width: 440px;
+  margin: auto;
+}
+
+.confirm-dialog-header {
+  justify-content: flex-start;
+  gap: 0.75rem;
+}
+
+.confirm-icon-box {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  background-color: var(--accent-warning-tint);
+  border: 1px solid var(--accent-warning-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.confirm-dialog-title {
+  margin: 0;
+}
+
+.confirm-dialog-body {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.confirm-dialog-footer {
+  border-top: none;
+  padding-top: 0.25rem;
 }
 </style>
