@@ -1,5 +1,13 @@
 import { supabase } from "../db/supabase";
 import { getHeaders } from "./get_headers";
+import {
+    getToken,
+    setToken,
+    clearToken,
+    getSessionName,
+    setSessionName,
+    clearSessionData,
+} from "../auth/token";
 
 export type SessionDuration =
     | "15m"
@@ -8,38 +16,72 @@ export type SessionDuration =
 
 export class SessionService {
     /**
-     * Stores active session credentials in sessionStorage under standard keys 'session_name' and 'session_pass'.
-     * Automatically overwrites any previous session credentials.
+     * Stores active session token and name.
      */
-    setCredentials(session_name: string, session_pass: string) {
-        sessionStorage.setItem("session_name", session_name);
-        sessionStorage.setItem("session_pass", session_pass);
+    setSession(session_name: string, token: string) {
+        setSessionName(session_name);
+        setToken(token);
     }
 
     /**
-     * Clears all session credentials from sessionStorage upon logout, session deletion, or expiration.
+     * Clears all session credentials and token from sessionStorage.
+     */
+    clearSession() {
+        clearSessionData();
+    }
+
+    /**
+     * Legacy helper to remove credentials.
      */
     removeCredentials() {
-        sessionStorage.removeItem("session_name");
-        sessionStorage.removeItem("session_pass");
+        clearSessionData();
     }
 
     /**
-     * Retrieves active session credentials from sessionStorage.
+     * Retrieves active session name and checks for active token.
      */
     getCredentials() {
-        const session_name = sessionStorage.getItem("session_name") ?? "";
-        const session_pass = sessionStorage.getItem("session_pass") ?? "";
+        const session_name = getSessionName();
+        const session_pass = "";
         return { session_name, session_pass };
     }
 
+    /**
+     * Checks if a valid session token exists locally.
+     */
+    hasToken(): boolean {
+        return Boolean(getToken());
+    }
+
+    /**
+     * Join an existing session using credentials in headers.
+     * Note: Does NOT send x-token.
+     */
+    async join(name: string, password: string) {
+        return await supabase.functions.invoke("sessions", {
+            method: "GET",
+            headers: {
+                "x-session-name": name,
+                "x-session-password": password,
+            },
+        });
+    }
+
+    /**
+     * Restores/fetches current active session data using JWT token.
+     * Note: Uses x-token header, does NOT send password.
+     */
     async get() {
-        return await supabase.functions.invoke(`sessions`, {
+        return await supabase.functions.invoke("sessions", {
             method: "GET",
             headers: getHeaders(),
         });
     }
 
+    /**
+     * Creates a new session with name, password, and duration.
+     * Note: Does NOT send x-token.
+     */
     async post(name: string, password: string, endAt: SessionDuration) {
         return await supabase.functions.invoke("sessions", {
             method: "POST",
@@ -51,6 +93,10 @@ export class SessionService {
         });
     }
 
+    /**
+     * Deletes active session using JWT token.
+     * Note: Uses x-token header, does NOT send password.
+     */
     async delete() {
         return await supabase.functions.invoke("sessions", {
             method: "DELETE",

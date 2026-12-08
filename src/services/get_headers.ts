@@ -1,9 +1,12 @@
-export function getHeaders() {
-    const session_name = sessionStorage.getItem("session_name") ?? "";
-    const session_pass = sessionStorage.getItem("session_pass") ?? "";
+import { getToken } from "../auth/token";
 
-    return {
-        "x-session-name": session_name,
-        "x-session-password": session_pass,
-    };
+export function getHeaders(): Record<string, string> {
+    const token = getToken();
+    const headers: Record<string, string> = {};
+
+    if (token) {
+        headers["x-token"] = token;
+    }
+
+    return headers;
 }

@@ -12,9 +12,8 @@ describe("Vue Router Navigation Guards", () => {
     expect(router.currentRoute.value.path).toBe("/sessions");
   });
 
-  it("allows access to /sessions/data when valid credentials exist in sessionStorage", async () => {
-    sessionStorage.setItem("session_name", "test-room");
-    sessionStorage.setItem("session_pass", "password123");
+  it("allows access to /sessions/data when valid token exists in sessionStorage", async () => {
+    sessionStorage.setItem("easy_copy_token", "valid-jwt-token");
 
     await router.push("/sessions/data");
     expect(router.currentRoute.value.path).toBe("/sessions/data");

@@ -84,8 +84,7 @@ const route = useRoute();
 const hasActiveSession = ref(false);
 
 function checkAuthStatus() {
-  const { session_name, session_pass } = sessionService.getCredentials();
-  hasActiveSession.value = Boolean(session_name && session_pass);
+  hasActiveSession.value = sessionService.hasToken();
 }
 
 onMounted(() => {
@@ -100,7 +99,7 @@ watch(
 );
 
 function handleLogout() {
-  sessionService.removeCredentials();
+  sessionService.clearSession();
   hasActiveSession.value = false;
   router.push('/sessions');
 }

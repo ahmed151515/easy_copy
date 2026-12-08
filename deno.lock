@@ -2,7 +2,6 @@
   "version": "5",
   "specifiers": {
     "jsr:@bradenmacdonald/s3-lite-client@~0.9.6": "0.9.6",
-    "npm:@aws-sdk/client-s3@^3.1101.0": "3.1101.0",
     "npm:@supabase/supabase-js@^2.110.2": "2.110.8",
     "npm:@vitejs/plugin-vue@^5.2.1": "5.2.4_vite@6.4.3_vue@3.5.40__typescript@5.7.3_typescript@5.7.3",
     "npm:@vue/test-utils@^2.4.11": "2.4.11_@vue+compiler-dom@3.5.40_vue@3.5.40__typescript@5.7.3_typescript@5.7.3",
@@ -1390,7 +1389,6 @@
     ],
     "packageJson": {
       "dependencies": [
-        "npm:@aws-sdk/client-s3@^3.1101.0",
         "npm:@supabase/supabase-js@^2.110.2",
         "npm:@vitejs/plugin-vue@^5.2.1",
         "npm:@vue/test-utils@^2.4.11",

@@ -278,10 +278,10 @@ useSeo({
 
 const router = useRouter();
 
-// Auth Credentials
-const { session_name: sessionName, session_pass: sessionPass } = sessionService.getCredentials();
+// Auth Check
+const { session_name: sessionName } = sessionService.getCredentials();
 
-if (!sessionName || !sessionPass) {
+if (!sessionService.hasToken()) {
   router.push('/sessions');
 }
 
@@ -379,7 +379,7 @@ async function loadWorkspaceData() {
     const { data, error } = await sessionService.get();
 
     if (error || !data || !data.session) {
-      sessionService.removeCredentials();
+      sessionService.clearSession();
       const msg = await parseEdgeError(error);
       showError(msg);
       setTimeout(() => { router.push('/sessions'); }, 2000);
@@ -394,7 +394,7 @@ async function loadWorkspaceData() {
     startCountdownTimer(session.end_at);
   } catch (err) {
     console.error('Workspace load error:', err);
-    sessionService.removeCredentials();
+    sessionService.clearSession();
     const msg = await parseEdgeError(err);
     showError(msg);
     setTimeout(() => { router.push('/sessions'); }, 2000);
@@ -415,7 +415,7 @@ function startCountdownTimer(endAtIso: string) {
       isLowTime.value = false;
       isExpired.value = true;
       clearInterval(timerInterval);
-      sessionService.removeCredentials();
+      sessionService.clearSession();
       return;
     }
 
@@ -441,7 +441,7 @@ async function confirmEndSession() {
     } catch (err) {
       console.error('Error ending session:', err);
     } finally {
-      sessionService.removeCredentials();
+      sessionService.clearSession();
       router.push('/sessions');
     }
   }

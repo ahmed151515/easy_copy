@@ -104,9 +104,8 @@ watch(sessionName, () => { nameError.value = ''; });
 watch(sessionPassword, () => { passwordError.value = ''; });
 
 onMounted(() => {
-  const { session_name: existingName, session_pass: existingPass } = sessionService.getCredentials();
+  const { session_name: existingName } = sessionService.getCredentials();
   if (existingName) sessionName.value = existingName;
-  if (existingPass) sessionPassword.value = existingPass;
 });
 
 async function handleSubmit() {
@@ -133,20 +132,24 @@ async function handleSubmit() {
   isLoading.value = true;
 
   try {
-    sessionService.setCredentials(name, password);
-    const { data, error } = await sessionService.get();
+    const { data, error } = await sessionService.join(name, password);
 
     if (error) {
-      sessionService.removeCredentials();
+      sessionService.clearSession();
       const errorMsg = await parseEdgeError(error);
       showError(errorMsg);
       isLoading.value = false;
       return;
     }
 
+    const resData = data as { session?: { id: string; name: string; created_at: string; end_at: string }; token?: string } | null;
+    if (resData?.token) {
+      sessionService.setSession(resData.session?.name || name, resData.token);
+    }
+
     router.push('/sessions/data');
   } catch (err: unknown) {
-    sessionService.removeCredentials();
+    sessionService.clearSession();
     const msg = await parseEdgeError(err);
     showError(msg);
     isLoading.value = false;

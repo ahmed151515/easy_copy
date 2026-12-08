@@ -26,10 +26,10 @@ device. No account, no email, no traces left behind on the target machine.
 
 1. **Create a session** — pick a session name, set a password, and choose a
    lifetime: 15, 30, or 60 minutes.
-2. **Join from another device** — enter the same name and password on the
-   target device to open the workspace.
-3. **Transfer data** — upload and download files, and create, edit, or copy
-   text notes.
+2. **Join from another device** — enter the same name and password on the target
+   device to open the workspace.
+3. **Transfer data** — upload and download files, and create, edit, or copy text
+   notes.
 4. **Session expires** — access is rejected once the deadline passes, and
    expired sessions are processed by automated backend cleanup.
 
@@ -65,8 +65,8 @@ Vue 3 + TypeScript Frontend
    PostgreSQL + Storage
 ```
 
-The Vue single-page application handles the user experience, while Supabase
-Edge Functions coordinate session, note, and file operations. PostgreSQL stores
+The Vue single-page application handles the user experience, while Supabase Edge
+Functions coordinate session, note, and file operations. PostgreSQL stores
 session metadata and notes, and Supabase Storage holds uploaded files. The
 frontend is hosted on Cloudflare Pages.
 
@@ -75,8 +75,8 @@ frontend is hosted on Cloudflare Pages.
 - Session passwords are hashed before they are stored.
 - Session access is rejected once the session deadline passes.
 - Expired sessions are processed by automated backend cleanup.
-- Session credentials are kept only for the current browser-tab session and
-  can be cleared with a single logout action.
+- Session credentials are kept only for the current browser-tab session and can
+  be cleared with a single logout action.
 
 ## Current Limits
 

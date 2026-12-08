@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="folderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5AC8FA"/>
+      <stop offset="100%" stop-color="#0A84FF"/>
+    </linearGradient>
+    <linearGradient id="fileGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F2F3F5"/>
+      <stop offset="100%" stop-color="#C8CCD2"/>
+    </linearGradient>
+    <linearGradient id="arrowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8AD9FF"/>
+      <stop offset="100%" stop-color="#0A84FF"/>
+    </linearGradient>
+  </defs>
+
+  <!-- folder (back, right) -->
+  <path d="M30 20 h8 l4 4 h10 a3 3 0 0 1 3 3 v20 a3 3 0 0 1 -3 3 H30 a3 3 0 0 1 -3 -3 V23 a3 3 0 0 1 3 -3 Z"
+        fill="url(#folderGrad)"/>
+
+  <!-- file (front, left) -->
+  <path d="M17 18 h12 l7 7 v22 a2.5 2.5 0 0 1 -2.5 2.5 h-16.5 a2.5 2.5 0 0 1 -2.5 -2.5 v-26.5 a2.5 2.5 0 0 1 2.5 -2.5 Z"
+        fill="url(#fileGrad)"/>
+  <path d="M29 18 v7 h7 Z" fill="#E4E6EA"/>
+
+  <!-- file lines -->
+  <rect x="15" y="34" width="12" height="2.5" rx="1.25" fill="#FFFFFF"/>
+  <rect x="15" y="39" width="9" height="2.5" rx="1.25" fill="#FFFFFF"/>
+
+  <!-- transfer arrows -->
+  <path d="M25 27 h10 l0 -4 l8 6 l-8 6 l0 -4 h-10 Z" fill="url(#arrowGrad)"/>
+  <path d="M39 40 h-10 l0 4 l-8 -6 l8 -6 l0 4 h10 Z" fill="#D7DBE0"/>
+</svg>

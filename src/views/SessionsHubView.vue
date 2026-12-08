@@ -151,15 +151,24 @@ useSeo({
 
 const activeSessionName = ref('');
 
-onMounted(() => {
-  const { session_name, session_pass } = sessionService.getCredentials();
-  if (session_name && session_pass) {
-    activeSessionName.value = session_name;
+onMounted(async () => {
+  if (sessionService.hasToken()) {
+    const { session_name } = sessionService.getCredentials();
+    activeSessionName.value = session_name || 'Active Session';
+
+    // Verify stored token with backend
+    const { data, error } = await sessionService.get();
+    if (error || !data || !data.session) {
+      sessionService.clearSession();
+      activeSessionName.value = '';
+    } else {
+      activeSessionName.value = data.session.name;
+    }
   }
 });
 
 function clearSession() {
-  sessionService.removeCredentials();
+  sessionService.clearSession();
   activeSessionName.value = '';
 }
 </script>

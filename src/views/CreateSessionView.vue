@@ -178,7 +178,10 @@ async function handleSubmit() {
       return;
     }
 
-    sessionService.setCredentials(name, password);
+    const resData = data as { session?: { id: string; name: string; created_at: string; end_at: string }; token?: string } | null;
+    if (resData?.token) {
+      sessionService.setSession(resData.session?.name || name, resData.token);
+    }
     router.push('/sessions/data');
   } catch (err: unknown) {
     console.error('[CreateSession] Error:', err);

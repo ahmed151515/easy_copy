@@ -3,6 +3,7 @@ import HomeView from "../views/HomeView.vue";
 import SessionsHubView from "../views/SessionsHubView.vue";
 import CreateSessionView from "../views/CreateSessionView.vue";
 import JoinSessionView from "../views/JoinSessionView.vue";
+import { getToken } from "../auth/token";
 
 declare module "vue-router" {
   interface RouteMeta {
@@ -77,12 +78,11 @@ const router = createRouter({
   },
 });
 
-// Navigation guard: intercept direct access to SessionData without credentials
+// Navigation guard: intercept direct access to SessionData without token
 router.beforeEach((to) => {
   if (to.name === "SessionData" || to.path === "/sessions/data") {
-    const sessionName = sessionStorage.getItem("session_name");
-    const sessionPass = sessionStorage.getItem("session_pass");
-    if (!sessionName || !sessionPass) {
+    const token = getToken();
+    if (!token) {
       return { name: "SessionsHub" };
     }
   }
